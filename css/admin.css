@@ -34,7 +34,7 @@ textarea { min-height: 80px; width: 100%; resize: vertical; }
 .radios { display: flex; gap: 14px; flex-direction: row; align-items: center; }
 .radios label { flex-direction: row; align-items: center; gap: 5px; color: var(--ink); font-size: .95rem; }
 .photo { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.photo img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; background: #ece6d6; }
+.photo img { width: 90px; height: 112px; object-fit: contain; border-radius: 12px; background: #ece6d6; }
 .doclist { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
 .doclist .d { display: flex; gap: 8px; align-items: center; background: #f6f3ec; padding: 6px 10px; border-radius: 8px; }
 .doclist .d span { flex: 1; word-break: break-all; }

@@ -1,31 +1,33 @@
 // Disposizione classica dell'albero: antenati in alto, discendenti verso il basso.
-// Coniugi affiancati. Un coniuge acquisito che ha una propria famiglia d'origine compare
-// accanto al partner e, come riquadro "fantasma", anche tra i figli dei suoi genitori.
+// Coniugi affiancati. Ogni persona compare UNA sola volta.
+// Se i due coniugi hanno entrambi una famiglia d'origine, i due gruppi di genitori
+// vengono messi simmetrici ai lati della coppia, alla stessa distanza, e da ciascuno
+// scende una linea fino al proprio figlio/a.
 import { year } from './model.js';
 
-export const CARD = { w: 168, h: 92, gapX: 24, coupleGap: 12, gapY: 76, treeGap: 80 };
+export const CARD = { w: 188, h: 100, gapX: 26, coupleGap: 12, gapY: 80, treeGap: 70, parentGap: 40 };
 
 export function layout(db) {
   const P = new Map(db.persone.map(p => [p.id, p]));
   const hasPar = p => (p.genitori || []).some(id => P.has(id));
   const unioni = db.unioni.filter(([a, b]) => P.has(a) && P.has(b));
+  const { w, h, gapX, coupleGap, gapY, treeGap, parentGap } = CARD;
 
   // Chi "ospita" una coppia: chi ha genitori nell'albero; se entrambi, il primo.
   const host = (a, b) => {
     const pa = hasPar(P.get(a)), pb = hasPar(P.get(b));
-    if (pb && !pa) return b;
-    return a;
+    return pb && !pa ? b : a;
   };
-  const ghost = new Set();
-  const attached = new Set();
+  const foreign = new Set();   // coniugi acquisiti con famiglia d'origine propria
+  const attached = new Set();  // coniugi senza genitori: stanno nell'unità del partner
   for (const [a, b] of unioni) {
-    const h = host(a, b), o = h === a ? b : a;
-    if (hasPar(P.get(o))) ghost.add(o); else attached.add(o);
+    const hh = host(a, b), o = hh === a ? b : a;
+    if (hasPar(P.get(o))) foreign.add(o); else attached.add(o);
   }
 
-  const unitOf = h => {
-    const arr = [h];
-    const seen = new Set([h]);
+  const unitOf = hd => {
+    const arr = [hd];
+    const seen = new Set([hd]);
     for (let i = 0; i < arr.length; i++) {
       const x = arr[i];
       for (const [a, b] of unioni) {
@@ -40,74 +42,186 @@ export function layout(db) {
 
   const sortKey = p => (year(p.nascita) || '9999') + (p.nome || '');
   const placed = new Set();
+  const linkMap = new Map(); // id del figlio -> unità del genitore che gli sta in un altro albero
+  let curTree = 0;
 
-  function build(h) {
-    const ids = unitOf(h);
+  // ---------- alberi ----------
+  function build(hd, parent) {
+    const ids = unitOf(hd);
     ids.forEach(i => placed.add(i));
-    const kids = [];
+    const n = { head: hd, ids, kids: [], links: [], parent, ti: curTree };
     const cand = db.persone.filter(c => !ids.includes(c.id) && (c.genitori || []).some(g => ids.includes(g)));
     cand.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
     for (const c of cand) {
-      if (kids.some(k => k.head === c.id || k.ghost === c.id)) continue;
-      if (ghost.has(c.id) || placed.has(c.id)) kids.push({ ghost: c.id, head: c.id, ids: [], kids: [] });
-      else kids.push(build(c.id));
+      if (foreign.has(c.id) || placed.has(c.id)) { n.links.push(c.id); if (!linkMap.has(c.id)) linkMap.set(c.id, n); }
+      else n.kids.push(build(c.id, n));
     }
-    return { head: h, ids, kids };
+    return n;
   }
-
   const roots = db.persone
-    .filter(p => !hasPar(p) && !attached.has(p.id) && !ghost.has(p.id))
+    .filter(p => !hasPar(p) && !attached.has(p.id) && !foreign.has(p.id))
     .sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
   const trees = [];
-  for (const r of roots) if (!placed.has(r.id)) trees.push(build(r.id));
-  // eventuali persone rimaste fuori (cicli o dati incoerenti)
-  for (const p of db.persone) if (!placed.has(p.id) && !ghost.has(p.id)) trees.push(build(p.id));
+  for (const r of roots) if (!placed.has(r.id)) { curTree = trees.length; trees.push(build(r.id, null)); }
+  for (const p of db.persone) if (!placed.has(p.id)) { curTree = trees.length; trees.push(build(p.id, null)); }
 
-  const { w, h, gapX, coupleGap, gapY, treeGap } = CARD;
-  function size(n) {
-    if (n.ghost) { n.uw = w; n.cw = 0; n.tw = w; return; }
+  // ---------- larghezze ----------
+  const all = [];
+  (function collect(n) { all.push(n); n.kids.forEach(collect); })({ kids: trees });
+  all.shift();
+  all.forEach(n => {
     const k = n.ids.length;
     n.uw = k * w + (k - 1) * coupleGap;
-    n.kids.forEach(size);
-    n.cw = n.kids.reduce((s, c) => s + c.tw, 0) + Math.max(0, n.kids.length - 1) * gapX;
-    n.tw = Math.max(n.uw, n.cw);
+    n.fq = null;
+  });
+  // unità figlio con un coniuge che ha la famiglia d'origine in un altro albero
+  all.forEach(n => {
+    if (!n.parent) return;
+    for (const o of n.ids) {
+      const q = linkMap.get(o);
+      if (foreign.has(o) && q && q.ti !== n.ti) { n.fq = q; break; }
+    }
+  });
+
+  // ---------- posizione relativa dei figli ----------
+  function lay(n) {
+    n.kids.forEach(lay);
+    if (!n.kids.length) { n.l = 0; n.r = n.uw; return; }
+    let prevR = 0;
+    const att = [];
+    n.kids.forEach((k, i) => {
+      k.ox = i === 0 ? -k.l : prevR + gapX - k.l;
+      prevR = k.ox + k.r;
+      // un solo figlio: i genitori si spostano a sinistra della coppia, per lasciare posto alla famiglia del coniuge
+      const a = k.fq && n.kids.length === 1 ? k.uw / 2 - ((n.uw + k.fq.uw) / 2 + parentGap) / 2 : w / 2;
+      att.push(k.ox + a);
+    });
+    const shift = n.uw / 2 - (Math.min(...att) + Math.max(...att)) / 2;
+    n.kids.forEach(k => { k.ox += shift; });
+    n.l = Math.min(0, ...n.kids.map(k => k.ox + k.l));
+    n.r = Math.max(n.uw, ...n.kids.map(k => k.ox + k.r));
+    // spazio riservato, sulla riga dei genitori, alla famiglia del coniuge acquisito
+    const kf = n.kids.find(k => k.fq);
+    if (kf) n.r = Math.max(n.r, n.uw / 2 + (n.uw + kf.fq.uw) / 2 + parentGap + kf.fq.uw / 2);
+  }
+  trees.forEach(lay);
+
+  // ---------- coordinate assolute dentro ogni albero ----------
+  const parts = trees.map((t, ti) => {
+    const nodes = [], lines = [], units = [];
+    (function put(n, x, y) {
+      n.x = x; n.y = y; n.cx = x + n.uw / 2; n.hx = x + w / 2;
+      n.stemY = n.ids.length % 2 === 0 ? y + h / 2 : y + h;
+      units.push(n);
+      n.ids.forEach((id, i) => nodes.push({ id, x: x + i * (w + coupleGap), y }));
+      for (let i = 1; i < n.ids.length; i++) {
+        const xr = x + (i - 1) * (w + coupleGap) + w;
+        lines.push([xr, y + h / 2, xr + coupleGap, y + h / 2]);
+      }
+      n.kids.forEach(k => put(k, x + k.ox, y + h + gapY));
+      if (n.kids.length) {
+        const yb = y + h + gapY / 2;
+        const xs = n.kids.map(k => k.hx);
+        lines.push([n.cx, n.stemY, n.cx, yb]);
+        lines.push([Math.min(...xs, n.cx), yb, Math.max(...xs, n.cx), yb]);
+        n.kids.forEach(k => lines.push([k.hx, yb, k.hx, y + h + gapY]));
+      }
+    })(t, 0, 0);
+    return { root: t, nodes, lines, units, dx: 0, dy: 0, ti };
+  });
+
+  // ---------- collegamenti tra alberi ----------
+  const cardPart = new Map();
+  parts.forEach(pt => pt.nodes.forEach(n => cardPart.set(n.id, pt)));
+  const links = [];
+  parts.forEach(pt => pt.units.forEach(u => u.links.forEach(cid => {
+    const ct = cardPart.get(cid);
+    if (!ct) return;
+    const K = ct.units.find(x => x.ids.includes(cid));
+    const card = ct.nodes.find(n => n.id === cid);
+    links.push({ pt, u, cid, ct, K, card, sym: K.fq === u });
+  })));
+  const adj = new Map(parts.map(p => [p, []]));
+  links.forEach(l => { if (l.pt !== l.ct) { adj.get(l.pt).push(l); adj.get(l.ct).push(l); } });
+
+  // altezze: i genitori sul livello sopra al figlio
+  const known = new Set();
+  for (const start of parts) {
+    if (known.has(start)) continue;
+    known.add(start);
+    const queue = [start];
+    while (queue.length) {
+      const cur = queue.shift();
+      for (const l of adj.get(cur)) {
+        const rel = l.card.y - l.u.y - h - gapY;   // dy_parent = dy_child + rel
+        if (cur === l.ct && !known.has(l.pt)) { l.pt.dy = cur.dy + rel; known.add(l.pt); queue.push(l.pt); }
+        else if (cur === l.pt && !known.has(l.ct)) { l.ct.dy = cur.dy - rel; known.add(l.ct); queue.push(l.ct); }
+      }
+    }
+  }
+  const minDy = Math.min(0, ...parts.map(p => p.dy));
+  parts.forEach(p => { p.dy -= minDy; });
+
+  // ---------- posizione orizzontale degli alberi ----------
+  const cards = [];
+  const isPlaced = new Set();
+  const settle = (part, dx) => {
+    for (let it = 0; it < 60; it++) {
+      let push = 0;
+      for (const n of part.nodes) {
+        const mx = n.x + dx, my = n.y + part.dy;
+        for (const o of cards) {
+          if (Math.abs(o.y - my) < h && mx < o.x + w + gapX && o.x < mx + w + gapX) push = Math.max(push, o.x + w + gapX - mx);
+        }
+      }
+      if (!push) break;
+      dx += push;
+    }
+    part.dx = dx;
+    isPlaced.add(part);
+    part.nodes.forEach(n => cards.push({ x: n.x + dx, y: n.y + part.dy }));
+  };
+  for (const part of parts) {
+    if (isPlaced.has(part)) continue;
+    const right = cards.length ? Math.max(...cards.map(c => c.x + w)) + treeGap : 0;
+    settle(part, right - part.root.l);
+    const queue = [part];
+    while (queue.length) {
+      const cur = queue.shift();
+      for (const l of adj.get(cur)) {
+        const other = l.pt === cur ? l.ct : l.pt;
+        if (isPlaced.has(other)) continue;
+        // i due gruppi di genitori della coppia stanno affiancati, sulla stessa riga
+        const sep = l.sym ? (l.u.uw + l.K.parent.uw) / 2 + parentGap : 0;
+        let dx;
+        if (other === l.pt) {   // si posiziona la famiglia del coniuge acquisito
+          dx = l.sym ? (l.K.parent.cx + l.ct.dx) + sep - l.u.cx : (l.card.x + w / 2 + l.ct.dx) - l.u.cx;
+        } else {                // si posiziona l'albero del figlio
+          dx = l.sym ? (l.u.cx + l.pt.dx) - sep - l.K.parent.cx : (l.u.cx + l.pt.dx) - (l.card.x + w / 2);
+        }
+        settle(other, dx);
+        queue.push(other);
+      }
+    }
   }
 
-  const nodes = [];
-  const lines = []; // [x1,y1,x2,y2]
-  function place(n, x, y) {
-    n.y = y;
-    if (n.ghost) {
-      n.hx = x + (n.tw - w) / 2 + w / 2;
-      nodes.push({ id: n.ghost, x: x + (n.tw - w) / 2, y, ghost: true });
-      return;
-    }
-    const ux = x + (n.tw - n.uw) / 2;
-    n.ids.forEach((id, i) => nodes.push({ id, x: ux + i * (w + coupleGap), y }));
-    n.hx = ux + w / 2;
-    n.cx = ux + n.uw / 2;
-    for (let i = 1; i < n.ids.length; i++) {
-      const xr = ux + (i - 1) * (w + coupleGap) + w;
-      lines.push([xr, y + h / 2, xr + coupleGap, y + h / 2]);
-    }
-    let cx = x + (n.tw - n.cw) / 2;
-    for (const c of n.kids) { place(c, cx, y + h + gapY); cx += c.tw + gapX; }
-    if (n.kids.length) {
-      const yb = y + h + gapY / 2;
-      const y0 = n.ids.length % 2 === 0 ? y + h / 2 : y + h;
-      lines.push([n.cx, y0, n.cx, yb]);
-      const xs = n.kids.map(c => c.hx);
-      lines.push([Math.min(...xs, n.cx), yb, Math.max(...xs, n.cx), yb]);
-      for (const c of n.kids) lines.push([c.hx, yb, c.hx, c.y]);
-    }
+  // ---------- risultato ----------
+  const nodes = [], lines = [];
+  for (const pt of parts) {
+    pt.nodes.forEach(n => nodes.push({ id: n.id, x: n.x + pt.dx, y: n.y + pt.dy }));
+    pt.lines.forEach(l => lines.push([l[0] + pt.dx, l[1] + pt.dy, l[2] + pt.dx, l[3] + pt.dy]));
   }
-
-  let x = 0, maxY = 0;
-  for (const t of trees) {
-    size(t);
-    place(t, x, 0);
-    x += t.tw + treeGap;
+  // dai genitori alla persona (coniuge acquisito): la linea parte dai genitori e arriva a lei
+  for (const l of links) {
+    const px = l.u.cx + l.pt.dx, py = l.u.stemY + l.pt.dy;
+    const tx = l.card.x + l.ct.dx + w / 2, ty = l.card.y + l.ct.dy;
+    const yb = Math.max(ty - gapY / 2, l.u.y + l.pt.dy + h + gapY / 2);
+    lines.push([px, py, px, yb], [Math.min(px, tx), yb, Math.max(px, tx), yb], [tx, yb, tx, ty]);
   }
-  for (const n of nodes) maxY = Math.max(maxY, n.y + h);
-  return { nodes, lines, width: Math.max(0, x - treeGap), height: maxY };
+  const minX = nodes.length ? Math.min(...nodes.map(n => n.x)) : 0;
+  nodes.forEach(n => { n.x -= minX; });
+  lines.forEach(l => { l[0] -= minX; l[2] -= minX; });
+  const width = nodes.length ? Math.max(...nodes.map(n => n.x + w)) : 0;
+  const height = nodes.length ? Math.max(...nodes.map(n => n.y + h)) : 0;
+  return { nodes, lines, width, height };
 }

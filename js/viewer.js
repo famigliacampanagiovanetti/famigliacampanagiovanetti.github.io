@@ -70,10 +70,25 @@ function render() {
   svg.innerHTML = lay.lines.map(l => `<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/>`).join('');
   stage.style.width = lay.width + 'px'; stage.style.height = lay.height + 'px';
 
+  // sfondo dei riquadri in scala di grigi, per generazione rispetto al riferimento
+  // (5 sfumature verso l'alto, 5 verso il basso; stessa riga = stessa sfumatura).
+  const rowH = CARD.h + CARD.gapY;
+  const rowOf = n => Math.round(n.y / rowH);
+  const refNode = lay.nodes.find(n => n.id === db.riferimento) || lay.nodes.find(n => n.id === (db.persone[0] || {}).id) || lay.nodes[0];
+  const refRow = refNode ? rowOf(refNode) : 0;
+  const shade = n => {
+    const lv = rowOf(n) - refRow;          // < 0 antenati, > 0 discendenti
+    // una sola scala continua: 5 gradi sotto il riferimento (fino al bianco) e 5 sopra (fino al grigio)
+    const c = Math.max(-5, Math.min(5, lv));
+    const light = 85 + 3 * c;                 // da 70% (grigio, in alto) a 100% (bianco, in basso)
+    return `hsl(0, 0%, ${light.toFixed(1)}%)`;
+  };
+
   for (const n of lay.nodes) {
     const p = byId(db, n.id);
     if (!p) continue;
     const d = document.createElement('div');
+    if (!p.segnaposto) d.style.background = shade(n);
     d.className = 'card ' + (p.sesso || '') + (p.segnaposto ? ' ph' : '') + (n.ghost ? ' ghost' : '');
     d.style.left = n.x + 'px'; d.style.top = n.y + 'px';
     d.dataset.id = p.id; if (n.ghost) d.dataset.ghost = '1';

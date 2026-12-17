@@ -286,6 +286,7 @@ function renderView(p) {
       ${sib.length ? `<div><b>Fratelli e sorelle:</b> ${sib.map(s => `<a href="#" data-sel="${s.p.id}">${esc(dn(s.p))}</a>${s.lato === 'padre' ? ' (di padre)' : s.lato === 'madre' ? ' (di madre)' : ''}`).join(', ')}</div>` : ''}
       ${!gen.length && !sp.length && !ch.length && !sib.length ? '<span class="hint">Nessun legame.</span>' : ''}
     </div>
+    <div class="hint">Colori dei riquadri: ${(db.riferimento || (db.persone[0] || {}).id) === p.id ? 'questa è la <b>persona di riferimento</b> (verde più intenso; le generazioni più lontane sono più chiare).' : `la persona di riferimento è <a href="#" data-sel="${esc(db.riferimento || (db.persone[0] || {}).id)}">${esc(dn(byId(db, db.riferimento || (db.persone[0] || {}).id)))}</a>. <button type="button" id="b_ref">Usa ${esc(dn(p))} come riferimento</button>`}</div>
     <h3>Aggiungi un parente di ${esc(dn(p))}</h3>
     <div class="relbtns">
       ${[['genitore', 'Genitore'], ['figlio', 'Figlio/a'], ['coniuge', 'Coniuge'], ['fratello', 'Fratello/sorella'], ['nonno', 'Nonno/a'], ['zio', 'Zio/a'], ['cugino', 'Cugino/a'], ['nipote', 'Nipote']]
@@ -304,6 +305,7 @@ function renderView(p) {
     const b = e.target.closest('[data-add]');
     if (b) { addCtx = { baseId: p.id, rel: b.dataset.add, sex: '', o: { lato: 'padre', latoFr: 'both', zioSex: 'M', via: 'figlio', viaSex: 'M' }, choices: [], altro: '' }; mode = 'add'; render(); }
   };
+  if ($('#b_ref')) $('#b_ref').onclick = () => { mutate(() => { db.riferimento = p.id; }); render(); };
   $('#b_save').onclick = () => {
     try {
       const d = readFields();

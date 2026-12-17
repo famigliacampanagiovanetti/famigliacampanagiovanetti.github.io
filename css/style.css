@@ -1,9 +1,9 @@
 :root {
-  --bg: #f6f3ec;
+  --bg: #d9eed7;
   --panel: #ffffff;
   --ink: #2b2a26;
   --muted: #7a766b;
-  --line: #b9b19c;
+  --line: #7f9f80;
   --accent: #2f6f4e;
   --accent-ink: #ffffff;
   --male: #5b86c5;
@@ -48,12 +48,12 @@ button { cursor: pointer; }
 .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
 .empty[hidden], .results[hidden], .badge[hidden] { display: none; }
 
-.card { position: absolute; width: 168px; height: 92px; background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); border-left: 5px solid var(--other); padding: 8px 8px 8px 8px; display: flex; gap: 8px; align-items: center; cursor: pointer; overflow: hidden; }
+.card { position: absolute; width: 188px; height: 100px; background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); border-left: 5px solid var(--other); padding: 8px 8px 8px 8px; display: flex; gap: 8px; align-items: center; cursor: pointer; overflow: hidden; }
 .card.M { border-left-color: var(--male); }
 .card.F { border-left-color: var(--female); }
 .card:hover { box-shadow: 0 3px 12px rgba(40, 35, 20, .28); }
-.card .av { flex: none; width: 54px; height: 54px; border-radius: 50%; background: #ece6d6; display: grid; place-items: center; font-weight: 600; color: var(--muted); overflow: hidden; text-transform: uppercase; }
-.card .av img { width: 100%; height: 100%; object-fit: cover; }
+.card .av { flex: none; width: 62px; height: 82px; border-radius: 10px; background: #ece6d6; display: grid; place-items: center; font-weight: 600; color: var(--muted); overflow: hidden; text-transform: uppercase; }
+.card .av img { width: 100%; height: 100%; object-fit: contain; }
 .card .tx { min-width: 0; line-height: 1.2; }
 .card .nm { font-weight: 600; font-size: .88rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
 .card .yr { font-size: .78rem; color: var(--muted); margin-top: 3px; }
@@ -68,8 +68,8 @@ button { cursor: pointer; }
 .modal { background: var(--panel); border-radius: 16px; max-width: 560px; width: 100%; max-height: 92vh; overflow: auto; padding: 20px; position: relative; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
 .modal .x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #f0ece0; font-size: 1.1rem; }
 .modal .head { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; padding-right: 36px; }
-.modal .big { flex: none; width: 96px; height: 96px; border-radius: 14px; background: #ece6d6; display: grid; place-items: center; font-size: 2rem; color: var(--muted); overflow: hidden; }
-.modal .big img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+.modal .big { flex: none; width: 120px; height: 150px; border-radius: 14px; background: #ece6d6; display: grid; place-items: center; font-size: 2rem; color: var(--muted); overflow: hidden; }
+.modal .big img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
 .modal h2 { margin: 0; font-size: 1.3rem; line-height: 1.2; }
 .modal .years { color: var(--muted); margin-top: 3px; }
 .modal .cap { font-size: .8rem; color: var(--muted); margin: -4px 0 10px; }
