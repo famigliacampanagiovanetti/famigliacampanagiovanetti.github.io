@@ -39,7 +39,10 @@
    "nome": "Fernanda",
    "cognome": "Prioli",
    "sesso": "F",
-   "genitori": [],
+   "genitori": [
+    "p022p8lc3r",
+    "pxmr9eac3s"
+   ],
    "foto": "media/pjtb4las0b0azq.jpg"
   },
   {
@@ -220,6 +223,38 @@
     "p3if0cz67k",
     "pdu8en767k"
    ]
+  },
+  {
+   "id": "p022p8lc3r",
+   "nome": "",
+   "cognome": "",
+   "sesso": "M",
+   "genitori": [],
+   "segnaposto": {
+    "ruolo": "padre",
+    "di": "p9t0qxugiv"
+   }
+  },
+  {
+   "id": "pxmr9eac3s",
+   "nome": "",
+   "cognome": "",
+   "sesso": "F",
+   "genitori": [],
+   "segnaposto": {
+    "ruolo": "madre",
+    "di": "p9t0qxugiv"
+   }
+  },
+  {
+   "id": "p0wl83xc3s",
+   "nome": "Luigi",
+   "cognome": "Prioli",
+   "sesso": "M",
+   "genitori": [
+    "p022p8lc3r",
+    "pxmr9eac3s"
+   ]
   }
  ],
  "unioni": [
@@ -247,6 +282,10 @@
   [
    "p3if0cz67k",
    "pdu8en767k"
+  ],
+  [
+   "p022p8lc3r",
+   "pxmr9eac3s"
   ]
  ]
 }
