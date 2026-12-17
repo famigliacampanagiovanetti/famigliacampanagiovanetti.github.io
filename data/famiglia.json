@@ -315,17 +315,6 @@
    ]
   },
   {
-   "id": "pptqdhcbjb",
-   "nome": "Lucio",
-   "cognome": "Campana",
-   "sesso": "M",
-   "genitori": [
-    "p32kep7k3s",
-    "pmxqy5ek3s"
-   ],
-   "deceduto": true
-  },
-  {
    "id": "p9142i7abq",
    "nome": "",
    "cognome": "",
@@ -365,6 +354,27 @@
    "genitori": [
     "p9142i7abq",
     "p7dmk08abr"
+   ],
+   "deceduto": true
+  },
+  {
+   "id": "pzbgn3tvyr",
+   "nome": "Lucio",
+   "cognome": "Campana",
+   "sesso": "M",
+   "genitori": [
+    "pdlxnoj20f"
+   ],
+   "deceduto": true
+  },
+  {
+   "id": "p049xrboys",
+   "nome": "Alberto",
+   "cognome": "Campana",
+   "sesso": "M",
+   "genitori": [
+    "p32kep7k3s",
+    "pmxqy5ek3s"
    ],
    "deceduto": true
   }
