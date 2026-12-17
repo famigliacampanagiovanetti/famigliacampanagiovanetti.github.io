@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Famiglia Campana Giovanetti</title>
+  <meta name="description" content="Albero genealogico della famiglia Campana Giovanetti">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1><span data-i18n="title">Famiglia Campana Giovanetti</span><span class="sub" data-i18n="subtitle"></span></h1>
+    <span class="badge" id="privBadge" hidden></span>
+    <span class="spacer"></span>
+    <div class="ref"><label for="refSel" data-i18n="refLabel"></label><select id="refSel"></select></div>
+    <div class="seg" role="group" aria-label="Lingua / Language">
+      <button id="lang-it" type="button">IT</button><button id="lang-en" type="button">EN</button>
+    </div>
+    <div class="search">
+      <input id="q" type="search" autocomplete="off" data-i18n-ph="search">
+      <div class="results" id="results" hidden></div>
+    </div>
+  </header>
+
+  <main class="viewport" id="viewport">
+    <div id="stage"><svg id="lines" width="1" height="1"></svg></div>
+    <div class="empty" id="empty" hidden></div>
+    <div class="controls">
+      <button id="zin" type="button" data-i18n-title="zoomin">+</button>
+      <button id="zout" type="button" data-i18n-title="zoomout">−</button>
+      <button id="zfit" type="button" data-i18n-title="fit">⤢</button>
+    </div>
+  </main>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" id="modal"></div>
+  </div>
+
+  <footer><span data-i18n="footer"></span> · <a href="admin.html" data-i18n="admin"></a></footer>
+  <script type="module" src="js/viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Area di modifica – Famiglia Campana Giovanetti</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <header class="topbar">
+    <h1>Area di modifica<span class="sub">Famiglia Campana Giovanetti</span></h1>
+    <span class="spacer"></span>
+    <button type="button" id="btnUndo" disabled>↶ Annulla</button>
+    <button type="button" id="btnSave" class="primary" disabled>Salva su GitHub</button>
+    <button type="button" id="btnBackup" disabled>Backup ZIP</button>
+    <button type="button" id="btnKey" disabled>Link riservato</button>
+    <a class="btnlink" href="index.html">← Vedi il sito</a>
+  </header>
+
+  <div id="status" class="status" hidden></div>
+
+  <section id="connect" class="box">
+    <h2>Collegamento a GitHub</h2>
+    <p>Per salvare le modifiche serve il <b>token</b> personale di GitHub (vedi le istruzioni nel file LEGGIMI). Resta solo in questo browser e non viene mai pubblicato.</p>
+    <div class="row">
+      <label>Token <input id="token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+      <label class="inline"><input id="remember" type="checkbox" checked> Ricordalo su questo dispositivo</label>
+    </div>
+    <details><summary>Impostazioni avanzate</summary>
+      <div class="row">
+        <label>Account <input id="owner"></label>
+        <label>Repository <input id="repo"></label>
+        <label>Ramo <input id="branch" size="8"></label>
+      </div>
+    </details>
+    <div class="row">
+      <button type="button" id="btnConnect" class="primary">Connetti</button>
+      <button type="button" id="btnLocal">Solo prova (senza GitHub)</button>
+    </div>
+  </section>
+
+  <main id="app" class="app" hidden>
+    <aside class="side">
+      <input id="filter" type="search" placeholder="Cerca nell'elenco…">
+      <div id="todo" class="todo" hidden></div>
+      <div id="list" class="list"></div>
+    </aside>
+    <section id="panel" class="panel"></section>
+  </main>
+
+  <div class="overlay" id="keyOverlay" hidden><div class="modal" id="keyModal"></div></div>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
