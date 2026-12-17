@@ -101,6 +101,42 @@
    ],
    "foto": "media/iyuehwh1amozma.jpg",
    "nascita": "1972"
+  },
+  {
+   "id": "pxrxuk3ecn",
+   "nome": "Margherita",
+   "cognome": "Giovanetti",
+   "sesso": "F",
+   "genitori": [
+    "radice1",
+    "radice2"
+   ],
+   "foto": "media/cvpuliqxmttzbq.jpg",
+   "nascita": "2004"
+  },
+  {
+   "id": "pcxwkvd40m",
+   "nome": "Davide",
+   "cognome": "Giovanetti",
+   "sesso": "M",
+   "genitori": [
+    "radice1",
+    "radice2"
+   ],
+   "foto": "media/0e6i8luoxdciia.jpg",
+   "nascita": "2007"
+  },
+  {
+   "id": "pbb6amet8u",
+   "nome": "Giacomo",
+   "cognome": "Giovanetti",
+   "sesso": "M",
+   "genitori": [
+    "radice1",
+    "radice2"
+   ],
+   "foto": "media/01tz4khtnxjwpa.jpg",
+   "nascita": "2000"
   }
  ],
  "unioni": [
