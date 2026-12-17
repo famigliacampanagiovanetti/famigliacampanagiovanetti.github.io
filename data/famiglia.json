@@ -1,8 +1,28 @@
 {
-  "versione": 1,
-  "persone": [
-    { "id": "radice1", "nome": "", "cognome": "Giovanetti", "sesso": "M", "genitori": [] },
-    { "id": "radice2", "nome": "", "cognome": "Campana", "sesso": "F", "genitori": [] }
-  ],
-  "unioni": [["radice1", "radice2"]]
+ "versione": 1,
+ "persone": [
+  {
+   "id": "radice1",
+   "nome": "Fabio",
+   "cognome": "Giovanetti",
+   "sesso": "M",
+   "genitori": [],
+   "foto": "media/c0rtgwx4x69v2a.jpg",
+   "nascita": "1969"
+  },
+  {
+   "id": "radice2",
+   "nome": "Eleonora",
+   "cognome": "Campana",
+   "sesso": "F",
+   "genitori": [],
+   "nascita": "1970"
+  }
+ ],
+ "unioni": [
+  [
+   "radice1",
+   "radice2"
+  ]
+ ]
 }
