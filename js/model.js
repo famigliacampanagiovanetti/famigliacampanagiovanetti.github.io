@@ -59,7 +59,7 @@ export const fullName = p => [p.nome, p.cognome].filter(Boolean).join(' ');
 // Dei viventi il file pubblico contiene solo nome, cognome, anno di nascita e foto.
 // Tutto il resto finisce nel file riservato (cifrato).
 export function splitDb(db) {
-  const pub = { versione: 1, riferimento: db.riferimento || '', persone: [], unioni: db.unioni.map(u => [...u]) };
+  const pub = { versione: 1, persone: [], unioni: db.unioni.map(u => [...u]) };
   const priv = {};
   for (const p of db.persone) {
     const q = { id: p.id, nome: p.nome || '', cognome: p.cognome || '', sesso: p.sesso || '', genitori: [...(p.genitori || [])] };

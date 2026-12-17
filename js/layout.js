@@ -83,23 +83,34 @@ export function layout(db) {
     }
   });
 
+  // Regola: in ogni coppia la famiglia del primo coniuge sta a sinistra, quella del secondo a destra.
+  //  - tra i fratelli, l'unità che ha un coniuge con famiglia propria va per ULTIMA (così i suoi
+  //    fratelli stanno tutti a sinistra);
+  //  - la persona acquisita è come il PRIMO figlio dei propri genitori (un "posto" virtuale a sinistra):
+  //    i suoi fratelli stanno tutti alla sua destra.
+  all.forEach(n => { n.virt = []; });
+  all.forEach(n => { if (n.fq) n.fq.virt.push(n); });
+  all.forEach(n => { n.kids.sort((a, b) => (a.fq ? 1 : 0) - (b.fq ? 1 : 0)); });
+
   // ---------- posizione relativa dei figli ----------
   function lay(n) {
     n.kids.forEach(lay);
-    if (!n.kids.length) { n.l = 0; n.r = n.uw; return; }
+    const items = [...n.virt.map(() => ({ virtual: true, l: 0, r: w, uw: w, fq: null })), ...n.kids];
+    if (!items.length) { n.l = 0; n.r = n.uw; return; }
     let prevR = 0;
     const att = [];
-    n.kids.forEach((k, i) => {
+    items.forEach((k, i) => {
       k.ox = i === 0 ? -k.l : prevR + gapX - k.l;
       prevR = k.ox + k.r;
       // un solo figlio: i genitori si spostano a sinistra della coppia, per lasciare posto alla famiglia del coniuge
-      const a = k.fq && n.kids.length === 1 ? k.uw / 2 - ((n.uw + k.fq.uw) / 2 + parentGap) / 2 : w / 2;
+      const a = k.fq && items.length === 1 ? k.uw / 2 - ((n.uw + k.fq.uw) / 2 + parentGap) / 2 : w / 2;
       att.push(k.ox + a);
     });
     const shift = n.uw / 2 - (Math.min(...att) + Math.max(...att)) / 2;
-    n.kids.forEach(k => { k.ox += shift; });
-    n.l = Math.min(0, ...n.kids.map(k => k.ox + k.l));
-    n.r = Math.max(n.uw, ...n.kids.map(k => k.ox + k.r));
+    items.forEach(k => { k.ox += shift; });
+    if (n.virt.length) n.vCx = items[0].ox + w / 2;   // centro del posto virtuale (dove sta la persona acquisita)
+    n.l = Math.min(0, ...items.map(k => k.ox + k.l));
+    n.r = Math.max(n.uw, ...items.map(k => k.ox + k.r));
     // spazio riservato, sulla riga dei genitori, alla famiglia del coniuge acquisito
     const kf = n.kids.find(k => k.fq);
     if (kf) n.r = Math.max(n.r, n.uw / 2 + (n.uw + kf.fq.uw) / 2 + parentGap + kf.fq.uw / 2);
@@ -193,11 +204,18 @@ export function layout(db) {
         if (isPlaced.has(other)) continue;
         // i due gruppi di genitori della coppia stanno affiancati, sulla stessa riga
         const sep = l.sym ? (l.u.uw + l.K.parent.uw) / 2 + parentGap : 0;
+        const slot = l.u.x + (l.u.vCx !== undefined ? l.u.vCx : l.u.uw / 2);   // posto virtuale del figlio, nei genitori
         let dx;
         if (other === l.pt) {   // si posiziona la famiglia del coniuge acquisito
-          dx = l.sym ? (l.K.parent.cx + l.ct.dx) + sep - l.u.cx : (l.card.x + w / 2 + l.ct.dx) - l.u.cx;
+          // la persona è il primo figlio dei suoi genitori (i fratelli stanno alla sua destra),
+          // e i due gruppi di genitori restano affiancati senza sovrapporsi
+          dx = l.sym
+            ? Math.max((l.card.x + w / 2 + l.ct.dx) - slot, (l.K.parent.cx + l.ct.dx) + sep - l.u.cx)
+            : (l.card.x + w / 2 + l.ct.dx) - l.u.cx;
         } else {                // si posiziona l'albero del figlio
-          dx = l.sym ? (l.u.cx + l.pt.dx) - sep - l.K.parent.cx : (l.u.cx + l.pt.dx) - (l.card.x + w / 2);
+          dx = l.sym
+            ? Math.min((slot + l.pt.dx) - (l.card.x + w / 2), (l.u.cx + l.pt.dx) - sep - l.K.parent.cx)
+            : (l.u.cx + l.pt.dx) - (l.card.x + w / 2);
         }
         settle(other, dx);
         queue.push(other);
