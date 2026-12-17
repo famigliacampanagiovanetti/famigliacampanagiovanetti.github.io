@@ -6,8 +6,10 @@
    "nome": "Fabio",
    "cognome": "Giovanetti",
    "sesso": "M",
-   "genitori": [],
-   "foto": "media/c0rtgwx4x69v2a.jpg",
+   "genitori": [
+    "pim6tph9ns"
+   ],
+   "foto": "media/ts96mshz1zqxaw.jpg",
    "nascita": "1969"
   },
   {
@@ -15,8 +17,49 @@
    "nome": "Eleonora",
    "cognome": "Campana",
    "sesso": "F",
-   "genitori": [],
+   "genitori": [
+    "p9t0qxugiv"
+   ],
    "nascita": "1970"
+  },
+  {
+   "id": "pim6tph9ns",
+   "nome": "Matteo (Tino)",
+   "cognome": "Giovanetti",
+   "sesso": "M",
+   "genitori": [
+    "p68md8syuw"
+   ],
+   "foto": "media/zbbndgkdxbafgg.jpg",
+   "nascita": "1942"
+  },
+  {
+   "id": "p68md8syuw",
+   "nome": "Gabriella",
+   "cognome": "Gaspari",
+   "sesso": "F",
+   "genitori": [],
+   "deceduto": true,
+   "nascita": "1945-06-10",
+   "morte": "2021-11-30"
+  },
+  {
+   "id": "p9t0qxugiv",
+   "nome": "Fernanda",
+   "cognome": "Prioli",
+   "sesso": "F",
+   "genitori": [
+    "phja57ozje"
+   ]
+  },
+  {
+   "id": "phja57ozje",
+   "nome": "Antonino Maria (Nino)",
+   "cognome": "Campana",
+   "sesso": "M",
+   "genitori": [],
+   "deceduto": true,
+   "nascita": "1940-11-04"
   }
  ],
  "unioni": [
