@@ -59,7 +59,10 @@
    "nome": "Gabriella",
    "cognome": "Gaspari",
    "sesso": "F",
-   "genitori": [],
+   "genitori": [
+    "p3if0cz67k",
+    "pdu8en767k"
+   ],
    "foto": "media/cra2n694xlpo9w.jpg",
    "deceduto": true,
    "nascita": "1948-06-10",
@@ -174,6 +177,49 @@
    "sesso": "F",
    "genitori": [],
    "foto": "media/v7yovnwvo9nayg.jpg"
+  },
+  {
+   "id": "p3if0cz67k",
+   "nome": "",
+   "cognome": "",
+   "sesso": "M",
+   "genitori": [],
+   "segnaposto": {
+    "ruolo": "padre",
+    "di": "pd8btjies0"
+   }
+  },
+  {
+   "id": "pdu8en767k",
+   "nome": "",
+   "cognome": "",
+   "sesso": "F",
+   "genitori": [],
+   "segnaposto": {
+    "ruolo": "madre",
+    "di": "pd8btjies0"
+   }
+  },
+  {
+   "id": "p5hu86e67k",
+   "nome": "Paola",
+   "cognome": "Gaspari",
+   "sesso": "F",
+   "genitori": [
+    "p3if0cz67k",
+    "pdu8en767k"
+   ],
+   "nascita": "1942"
+  },
+  {
+   "id": "p7fcqdbhpb",
+   "nome": "Graziella",
+   "cognome": "Gaspari",
+   "sesso": "F",
+   "genitori": [
+    "p3if0cz67k",
+    "pdu8en767k"
+   ]
   }
  ],
  "unioni": [
@@ -197,6 +243,10 @@
   [
    "p4eu5ix589",
    "pwppiunjqo"
+  ],
+  [
+   "p3if0cz67k",
+   "pdu8en767k"
   ]
  ]
 }
