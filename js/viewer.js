@@ -22,11 +22,15 @@ function displayName(p) {
   }
   return fullName(p) || t('unknown');
 }
+// candela di lutto (disegnata, uguale su ogni dispositivo)
+const CANDLE = '<svg class="candle" width="11" height="15" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0c1.6 2 2.2 3 2.2 4.2A2.2 2.2 0 0 1 6 6.4 2.2 2.2 0 0 1 3.8 4.2C3.8 3 4.4 2 6 0z" fill="#e8a317"/><rect x="5.6" y="6" width="0.8" height="1.6" fill="#555"/><rect x="2.5" y="7.6" width="7" height="8" rx="1" fill="#f1ead8" stroke="#b9ad8c" stroke-width="0.8"/></svg>';
+// testo già sicuro per innerHTML: solo anni noti; per i deceduti, la candela davanti
 function yearsLabel(p) {
   if (p.segnaposto) return '';
   const b = year(p.nascita), d = p.morte ? year(p.morte) : '';
-  if (p.deceduto) return (b || '?') + ' – ' + (d || '?');
-  return b ? String(b) : '';
+  if (!p.deceduto) return b ? esc(b) : '';
+  const txt = b && d ? `${b} – ${d}` : b ? String(b) : d ? `– ${d}` : '';
+  return CANDLE + (txt ? ' ' + esc(txt) : '');
 }
 
 // ---------- caricamento ----------
@@ -78,7 +82,7 @@ function render() {
     d.style.left = n.x + 'px'; d.style.top = n.y + 'px';
     d.dataset.id = p.id; if (n.ghost) d.dataset.ghost = '1';
     const av = p.foto && !p.segnaposto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : esc(p.segnaposto ? '?' : initials(p));
-    d.innerHTML = `<div class="av">${av}</div><div class="tx"><div class="nm">${esc(displayName(p))}</div><div class="yr">${esc(yearsLabel(p))}</div></div>`;
+    d.innerHTML = `<div class="av">${av}</div><div class="tx"><div class="nm">${esc(displayName(p))}</div><div class="yr">${yearsLabel(p)}</div></div>`;
     d.tabIndex = 0;
     stage.appendChild(d);
   }
@@ -204,7 +208,7 @@ function openModal(id) {
     <button class="x" type="button" data-close aria-label="${esc(t('close'))}">✕</button>
     <div class="head">
       <div class="big">${p.foto && !p.segnaposto ? `<img src="${esc(p.foto)}" alt="" data-bigimg="${esc(p.foto)}">` : esc(p.segnaposto ? '?' : initials(p))}</div>
-      <div><h2>${esc(displayName(p))}</h2><div class="years">${esc(yearsLabel(p))}</div></div>
+      <div><h2>${esc(displayName(p))}</h2><div class="years">${yearsLabel(p)}</div></div>
     </div>
     ${p.didascalia ? `<div class="cap">${esc(p.didascalia)}</div>` : ''}
     ${rel}
@@ -247,7 +251,7 @@ q.addEventListener('input', () => {
   const s = q.value.trim().toLowerCase();
   if (!s) { results.hidden = true; return; }
   const m = db.persone.filter(p => !p.segnaposto && (fullName(p) + ' ' + (p.cognome || '') + ' ' + (p.nome || '')).toLowerCase().includes(s)).slice(0, 8);
-  results.innerHTML = m.map(p => `<button type="button" data-go="${p.id}">${esc(displayName(p))} <small>${esc(yearsLabel(p))}</small></button>`).join('') || '';
+  results.innerHTML = m.map(p => `<button type="button" data-go="${p.id}">${esc(displayName(p))} <small>${yearsLabel(p)}</small></button>`).join('') || '';
   results.hidden = !m.length;
 });
 results.addEventListener('click', e => {

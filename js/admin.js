@@ -44,7 +44,11 @@ function dn(p) {
   }
   return fullName(p) || '(senza nome)';
 }
-const ys = p => (p.deceduto ? `${year(p.nascita) || '?'}–${year(p.morte) || '?'}` : (year(p.nascita) || ''));
+const ys = p => {
+  const b = year(p.nascita), d = year(p.morte);
+  if (!p.deceduto) return b || '';
+  return b && d ? `${b} – ${d}` : b ? String(b) : d ? `– ${d}` : '';
+};
 function setDirty(v) {
   dirty = v;
   $('#btnSave').disabled = !v || local;
