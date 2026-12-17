@@ -137,6 +137,13 @@
    ],
    "foto": "media/01tz4khtnxjwpa.jpg",
    "nascita": "2000"
+  },
+  {
+   "id": "pqrtzje6eq",
+   "nome": "Stefano",
+   "cognome": "Sammaritani",
+   "sesso": "M",
+   "genitori": []
   }
  ],
  "unioni": [
@@ -151,6 +158,11 @@
   [
    "pim6tph9ns",
    "pd8btjies0"
+  ],
+  [
+   "pyj3lcjl9z",
+   "pqrtzje6eq",
+   1
   ]
  ]
 }
