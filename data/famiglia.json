@@ -7,7 +7,8 @@
    "cognome": "Giovanetti",
    "sesso": "M",
    "genitori": [
-    "pim6tph9ns"
+    "pim6tph9ns",
+    "pd8btjies0"
    ],
    "foto": "media/ts96mshz1zqxaw.jpg",
    "nascita": "1969"
@@ -29,40 +30,16 @@
    "nome": "Matteo (Tino)",
    "cognome": "Giovanetti",
    "sesso": "M",
-   "genitori": [
-    "p68md8syuw"
-   ],
+   "genitori": [],
    "foto": "media/zbbndgkdxbafgg.jpg",
    "nascita": "1942"
-  },
-  {
-   "id": "p68md8syuw",
-   "nome": "Gabriella",
-   "cognome": "Gaspari",
-   "sesso": "F",
-   "genitori": [],
-   "deceduto": true,
-   "nascita": "1945-06-10",
-   "morte": "2021-11-30"
   },
   {
    "id": "p9t0qxugiv",
    "nome": "Fernanda",
    "cognome": "Prioli",
    "sesso": "F",
-   "genitori": [
-    "phja57ozje"
-   ]
-  },
-  {
-   "id": "phja57ozje",
-   "nome": "Antonino Maria (Nino)",
-   "cognome": "Campana",
-   "sesso": "M",
-   "genitori": [],
-   "deceduto": true,
-   "nascita": "1940-11-04",
-   "morte": "2026-05-16"
+   "genitori": []
   },
   {
    "id": "plw6il0hds",
@@ -74,6 +51,17 @@
    "nascita": "1940-11-04",
    "morte": "2026-05-16",
    "luogo": "Rimini"
+  },
+  {
+   "id": "pd8btjies0",
+   "nome": "Gabriella",
+   "cognome": "Gaspari",
+   "sesso": "F",
+   "genitori": [],
+   "deceduto": true,
+   "nascita": "1948-06-10",
+   "morte": "2021-11-30",
+   "luogo": "Rimini"
   }
  ],
  "unioni": [
@@ -84,6 +72,10 @@
   [
    "p9t0qxugiv",
    "plw6il0hds"
+  ],
+  [
+   "pim6tph9ns",
+   "pd8btjies0"
   ]
  ]
 }
