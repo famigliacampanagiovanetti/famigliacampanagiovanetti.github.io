@@ -30,7 +30,10 @@
    "nome": "Matteo (Tino)",
    "cognome": "Giovanetti",
    "sesso": "M",
-   "genitori": [],
+   "genitori": [
+    "p9142i7abq",
+    "p7dmk08abr"
+   ],
    "foto": "media/bujyo6jbiyiuaw.jpg",
    "nascita": "1942"
   },
@@ -321,6 +324,49 @@
     "pmxqy5ek3s"
    ],
    "deceduto": true
+  },
+  {
+   "id": "p9142i7abq",
+   "nome": "",
+   "cognome": "",
+   "sesso": "M",
+   "genitori": [],
+   "segnaposto": {
+    "ruolo": "padre",
+    "di": "pim6tph9ns"
+   }
+  },
+  {
+   "id": "p7dmk08abr",
+   "nome": "",
+   "cognome": "",
+   "sesso": "F",
+   "genitori": [],
+   "segnaposto": {
+    "ruolo": "madre",
+    "di": "pim6tph9ns"
+   }
+  },
+  {
+   "id": "pc7tpfyabr",
+   "nome": "Giliana",
+   "cognome": "Giovanetti",
+   "sesso": "F",
+   "genitori": [
+    "p9142i7abq",
+    "p7dmk08abr"
+   ]
+  },
+  {
+   "id": "p17k8gonhr",
+   "nome": "Noemi",
+   "cognome": "Giovanetti",
+   "sesso": "F",
+   "genitori": [
+    "p9142i7abq",
+    "p7dmk08abr"
+   ],
+   "deceduto": true
   }
  ],
  "unioni": [
@@ -356,6 +402,10 @@
   [
    "p32kep7k3s",
    "pmxqy5ek3s"
+  ],
+  [
+   "p9142i7abq",
+   "p7dmk08abr"
   ]
  ]
 }
