@@ -144,6 +144,28 @@
    "cognome": "Sammaritani",
    "sesso": "M",
    "genitori": []
+  },
+  {
+   "id": "ppdd17fdx6",
+   "nome": "Samuele",
+   "cognome": "Sammaritani",
+   "sesso": "M",
+   "genitori": [
+    "pqrtzje6eq"
+   ],
+   "foto": "media/nczf5lapcdml5a.jpg",
+   "nascita": "2001"
+  },
+  {
+   "id": "p2vypwy2nd",
+   "nome": "Giulia",
+   "cognome": "Sammaritani",
+   "sesso": "F",
+   "genitori": [
+    "pqrtzje6eq"
+   ],
+   "foto": "media/gv9housdkfnzgw.jpg",
+   "nascita": "2004"
   }
  ],
  "unioni": [
