@@ -34,6 +34,14 @@ export function addUnion(db, a, b) {
   if (a === b) return;
   if (!db.unioni.some(u => u.includes(a) && u.includes(b))) db.unioni.push([a, b]);
 }
+// Unione terminata (ex coniuge): terzo elemento 1 nella coppia [a, b, 1]
+export const isExUnion = (db, a, b) => db.unioni.some(u => u.includes(a) && u.includes(b) && u[2]);
+export function setExUnion(db, a, b, ex) {
+  const u = db.unioni.find(x => x.includes(a) && x.includes(b));
+  if (!u) return;
+  u.length = 2;
+  if (ex) u.push(1);
+}
 // Fratelli/sorelle con indicazione del lato: 'both' | 'padre' | 'madre'
 export function siblingsOf(db, p) {
   const out = [];

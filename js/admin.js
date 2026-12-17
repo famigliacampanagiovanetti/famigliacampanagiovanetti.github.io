@@ -1,5 +1,5 @@
 import {
-  uid, emptyDb, byId, genitoriOf, childrenOf, spousesOf, siblingsOf, fullName, year, normDate,
+  uid, emptyDb, isExUnion, setExUnion, byId, genitoriOf, childrenOf, spousesOf, siblingsOf, fullName, year, normDate,
   splitDb, mergePrivate, buildSteps, candidates, applyRelation, removePerson, sortByBirth
 } from './model.js';
 import { newKey, randomName, encryptBytes, decryptBytes, encryptJson, decryptJson } from './crypto.js';
@@ -282,7 +282,7 @@ function renderView(p) {
   $('#panel').innerHTML = `
     <h2>${esc(dn(p))}${p.segnaposto ? ' <small class="hint">(segnaposto: compila i dati per completarlo)</small>' : ''}</h2>
     <div class="relinfo">
-      ${relLine('Genitori', gen) || ''}${relLine('Coniugi', sp)}${relLine('Figli', ch)}
+      ${relLine('Genitori', gen) || ''}${sp.length ? `<div><b>Coniugi:</b> ${sp.map(s => `<span class="spx"><a href="#" data-sel="${s.id}">${esc(dn(s))}</a> <label class="exlab"><input type="checkbox" data-ex="${s.id}"${isExUnion(db, p.id, s.id) ? ' checked' : ''}> ex (divorziati/separati)</label></span>`).join(' &nbsp; ')}</div>` : ''}${relLine('Figli', ch)}
       ${sib.length ? `<div><b>Fratelli e sorelle:</b> ${sib.map(s => `<a href="#" data-sel="${s.p.id}">${esc(dn(s.p))}</a>${s.lato === 'padre' ? ' (di padre)' : s.lato === 'madre' ? ' (di madre)' : ''}`).join(', ')}</div>` : ''}
       ${!gen.length && !sp.length && !ch.length && !sib.length ? '<span class="hint">Nessun legame.</span>' : ''}
     </div>
@@ -298,6 +298,10 @@ function renderView(p) {
       <button class="danger" id="b_del" type="button">Elimina questa persona</button>
     </div>`;
   bindFields(p);
+  $('#panel').onchange = e => {
+    const c = e.target.closest('input[data-ex]');
+    if (c) { mutate(() => setExUnion(db, p.id, c.dataset.ex, c.checked)); render(); }
+  };
   $('#panel').onclick = e => {
     const a = e.target.closest('a[data-sel]');
     if (a) { e.preventDefault(); selected = a.dataset.sel; render(); return; }

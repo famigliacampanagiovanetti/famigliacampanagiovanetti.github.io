@@ -67,7 +67,7 @@ function render() {
 
   lay = layout(db);
   svg.setAttribute('width', lay.width); svg.setAttribute('height', lay.height);
-  svg.innerHTML = lay.lines.map(l => `<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/>`).join('');
+  svg.innerHTML = lay.lines.map(l => `<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"${l[4] ? ' class="ex"' : ''}/>`).join('');
   stage.style.width = lay.width + 'px'; stage.style.height = lay.height + 'px';
 
   for (const n of lay.nodes) {

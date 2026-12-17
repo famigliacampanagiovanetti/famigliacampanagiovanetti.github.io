@@ -43,6 +43,7 @@ button { cursor: pointer; }
 #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 #lines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 #lines line { stroke: var(--line); stroke-width: 2; stroke-linecap: round; }
+#lines line.ex { stroke-dasharray: 3 3; stroke-linecap: butt; }
 .controls { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 4; }
 .controls button { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--panel); box-shadow: var(--shadow); font-size: 1.2rem; }
 .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }

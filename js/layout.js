@@ -25,19 +25,32 @@ export function layout(db) {
     if (hasPar(P.get(o))) foreign.add(o); else attached.add(o);
   }
 
+  // unione terminata (ex coniuge): terzo elemento della coppia
+  const isEx = (a, b) => unioni.some(u => u.includes(a) && u.includes(b) && u[2]);
+
+  // Ordine nella riga: gli ex stanno a sinistra della persona, i coniugi attuali a destra.
   const unitOf = hd => {
     const arr = [hd];
     const seen = new Set([hd]);
+    const side = new Map();   // persona -> { ex: [...], cur: [...] }
     for (let i = 0; i < arr.length; i++) {
       const x = arr[i];
-      for (const [a, b] of unioni) {
+      for (const [a, b, ex] of unioni) {
         if (a !== x && b !== x) continue;
         const o = a === x ? b : a;
         if (seen.has(o)) continue;
-        if (host(a, b) === x) { seen.add(o); arr.push(o); }
+        if (host(a, b) === x) {
+          seen.add(o); arr.push(o);
+          if (!side.has(x)) side.set(x, { ex: [], cur: [] });
+          side.get(x)[ex ? 'ex' : 'cur'].push(o);
+        }
       }
     }
-    return arr;
+    const order = x => {
+      const s = side.get(x) || { ex: [], cur: [] };
+      return [...s.ex.flatMap(order), x, ...s.cur.flatMap(order)];
+    };
+    return order(hd);
   };
 
   const sortKey = p => (year(p.nascita) || '9999') + (p.nome || '');
@@ -49,7 +62,7 @@ export function layout(db) {
   function build(hd, parent) {
     const ids = unitOf(hd);
     ids.forEach(i => placed.add(i));
-    const n = { head: hd, ids, kids: [], links: [], parent, ti: curTree };
+    const n = { head: hd, ids, kids: [], links: [], parent, ti: curTree, hoff: ids.indexOf(hd) * (w + coupleGap) + w / 2 };
     const cand = db.persone.filter(c => !ids.includes(c.id) && (c.genitori || []).some(g => ids.includes(g)));
     cand.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
     for (const c of cand) {
@@ -103,7 +116,7 @@ export function layout(db) {
       k.ox = i === 0 ? -k.l : prevR + gapX - k.l;
       prevR = k.ox + k.r;
       // un solo figlio: i genitori si spostano a sinistra della coppia, per lasciare posto alla famiglia del coniuge
-      const a = k.fq && items.length === 1 ? k.uw / 2 - ((n.uw + k.fq.uw) / 2 + parentGap) / 2 : w / 2;
+      const a = k.fq && items.length === 1 ? k.uw / 2 - ((n.uw + k.fq.uw) / 2 + parentGap) / 2 : (k.hoff || w / 2);
       att.push(k.ox + a);
     });
     const shift = n.uw / 2 - (Math.min(...att) + Math.max(...att)) / 2;
@@ -121,13 +134,13 @@ export function layout(db) {
   const parts = trees.map((t, ti) => {
     const nodes = [], lines = [], units = [];
     (function put(n, x, y) {
-      n.x = x; n.y = y; n.cx = x + n.uw / 2; n.hx = x + w / 2;
+      n.x = x; n.y = y; n.cx = x + n.uw / 2; n.hx = x + n.hoff;
       n.stemY = n.ids.length % 2 === 0 ? y + h / 2 : y + h;
       units.push(n);
       n.ids.forEach((id, i) => nodes.push({ id, x: x + i * (w + coupleGap), y }));
       for (let i = 1; i < n.ids.length; i++) {
         const xr = x + (i - 1) * (w + coupleGap) + w;
-        lines.push([xr, y + h / 2, xr + coupleGap, y + h / 2]);
+        lines.push([xr, y + h / 2, xr + coupleGap, y + h / 2, isEx(n.ids[i - 1], n.ids[i]) ? 1 : 0]);
       }
       n.kids.forEach(k => put(k, x + k.ox, y + h + gapY));
       if (n.kids.length) {
@@ -227,7 +240,7 @@ export function layout(db) {
   const nodes = [], lines = [];
   for (const pt of parts) {
     pt.nodes.forEach(n => nodes.push({ id: n.id, x: n.x + pt.dx, y: n.y + pt.dy }));
-    pt.lines.forEach(l => lines.push([l[0] + pt.dx, l[1] + pt.dy, l[2] + pt.dx, l[3] + pt.dy]));
+    pt.lines.forEach(l => lines.push([l[0] + pt.dx, l[1] + pt.dy, l[2] + pt.dx, l[3] + pt.dy, l[4] || 0]));
   }
   // dai genitori alla persona (coniuge acquisito): la linea parte dai genitori e arriva a lei
   for (const l of links) {
