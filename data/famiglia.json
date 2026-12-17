@@ -20,6 +20,7 @@
    "genitori": [
     "p9t0qxugiv"
    ],
+   "foto": "media/9ybro1zmumdzua.jpg",
    "nascita": "1970"
   },
   {
@@ -59,7 +60,8 @@
    "sesso": "M",
    "genitori": [],
    "deceduto": true,
-   "nascita": "1940-11-04"
+   "nascita": "1940-11-04",
+   "morte": "2026-05-16"
   }
  ],
  "unioni": [
