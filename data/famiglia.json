@@ -18,7 +18,8 @@
    "cognome": "Campana",
    "sesso": "F",
    "genitori": [
-    "p9t0qxugiv"
+    "p9t0qxugiv",
+    "plw6il0hds"
    ],
    "foto": "media/9ybro1zmumdzua.jpg",
    "nascita": "1970"
@@ -62,12 +63,27 @@
    "deceduto": true,
    "nascita": "1940-11-04",
    "morte": "2026-05-16"
+  },
+  {
+   "id": "plw6il0hds",
+   "nome": "Antonino Maria (Nino)",
+   "cognome": "Campana",
+   "sesso": "M",
+   "genitori": [],
+   "deceduto": true,
+   "nascita": "1940-11-04",
+   "morte": "2026-05-16",
+   "luogo": "Rimini"
   }
  ],
  "unioni": [
   [
    "radice1",
    "radice2"
+  ],
+  [
+   "p9t0qxugiv",
+   "plw6il0hds"
   ]
  ]
 }
