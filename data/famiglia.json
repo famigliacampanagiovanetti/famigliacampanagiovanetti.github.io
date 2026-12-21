@@ -189,25 +189,19 @@
   },
   {
    "id": "p3if0cz67k",
-   "nome": "",
-   "cognome": "",
+   "nome": "Aldo",
+   "cognome": "Gaspari",
    "sesso": "M",
    "genitori": [],
-   "segnaposto": {
-    "ruolo": "padre",
-    "di": "pd8btjies0"
-   }
+   "deceduto": true
   },
   {
    "id": "pdu8en767k",
-   "nome": "",
-   "cognome": "",
+   "nome": "Guerrina",
+   "cognome": "Montanari",
    "sesso": "F",
    "genitori": [],
-   "segnaposto": {
-    "ruolo": "madre",
-    "di": "pd8btjies0"
-   }
+   "deceduto": true
   },
   {
    "id": "p5hu86e67k",
@@ -316,25 +310,21 @@
   },
   {
    "id": "p9142i7abq",
-   "nome": "",
-   "cognome": "",
+   "nome": "Darciso",
+   "cognome": "Giovanetti",
    "sesso": "M",
    "genitori": [],
-   "segnaposto": {
-    "ruolo": "padre",
-    "di": "pim6tph9ns"
-   }
+   "deceduto": true
   },
   {
    "id": "p7dmk08abr",
-   "nome": "",
-   "cognome": "",
+   "nome": "Rosina",
+   "cognome": "Crescentini",
    "sesso": "F",
    "genitori": [],
-   "segnaposto": {
-    "ruolo": "madre",
-    "di": "pim6tph9ns"
-   }
+   "deceduto": true,
+   "morte": "2000-01-02",
+   "luogo": "Rimini"
   },
   {
    "id": "pc7tpfyabr",
