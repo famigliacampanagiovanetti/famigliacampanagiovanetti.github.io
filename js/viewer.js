@@ -22,6 +22,11 @@ function displayName(p) {
   }
   return fullName(p) || t('unknown');
 }
+// nome negli elenchi (menu, ricerca, collegamenti del pop-up): prima il cognome, poi il nome
+function listName(p) {
+  if (p.segnaposto) return displayName(p);
+  return [p.cognome, p.nome].filter(Boolean).join(' ') || displayName(p);
+}
 // candela di lutto (disegnata, uguale su ogni dispositivo)
 const CANDLE = '<svg class="candle" width="11" height="15" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0c1.6 2 2.2 3 2.2 4.2A2.2 2.2 0 0 1 6 6.4 2.2 2.2 0 0 1 3.8 4.2C3.8 3 4.4 2 6 0z" fill="#e8a317"/><rect x="5.6" y="6" width="0.8" height="1.6" fill="#555"/><rect x="2.5" y="7.6" width="7" height="8" rx="1" fill="#f1ead8" stroke="#b9ad8c" stroke-width="0.8"/></svg>';
 // testo già sicuro per innerHTML: solo anni noti; per i deceduti, la candela davanti
@@ -91,8 +96,8 @@ function render() {
 function fillRef() {
   const sel = $('#refSel');
   // in ordine alfabetico, prima il cognome
-  const label = p => [p.cognome, p.nome].filter(Boolean).join(' ') || displayName(p);
-  const cmp = (a, b) => (a.cognome || '').localeCompare(b.cognome || '', 'it', { sensitivity: 'base' })
+  const label = listName;
+  const cmp =(a, b) => (a.cognome || '').localeCompare(b.cognome || '', 'it', { sensitivity: 'base' })
     || (a.nome || '').localeCompare(b.nome || '', 'it', { sensitivity: 'base' });
   const list = db.persone.filter(p => !p.segnaposto).sort(cmp);
   sel.innerHTML = `<option value="">${esc(t('refNone'))}</option>` + list.map(p => `<option value="${p.id}">${esc(label(p))}</option>`).join('');
@@ -196,7 +201,7 @@ window.addEventListener('resize', () => { if (lay) fit(); });
 // ---------- popup ----------
 const overlay = $('#overlay'), modal = $('#modal');
 function chips(list, extra) {
-  return `<div class="chips">${list.map(p => `<button class="chip" data-go="${p.id}">${esc(displayName(p))}${extra ? ' <small>' + esc(extra(p)) + '</small>' : ''}</button>`).join('')}</div>`;
+  return `<div class="chips">${list.map(p => `<button class="chip" data-go="${p.id}">${esc(listName(p))}${extra ? ' <small>' + esc(extra(p)) + '</small>' : ''}</button>`).join('')}</div>`;
 }
 function openModal(id) {
   const p = byId(db, id);
@@ -264,8 +269,9 @@ const q = $('#q'), results = $('#results');
 q.addEventListener('input', () => {
   const s = q.value.trim().toLowerCase();
   if (!s) { results.hidden = true; return; }
-  const m = db.persone.filter(p => !p.segnaposto && (fullName(p) + ' ' + (p.cognome || '') + ' ' + (p.nome || '')).toLowerCase().includes(s)).slice(0, 8);
-  results.innerHTML = m.map(p => `<button type="button" data-go="${p.id}">${esc(displayName(p))} <small>${yearsLabel(p)}</small></button>`).join('') || '';
+  const m = db.persone.filter(p => !p.segnaposto && (fullName(p) + ' ' + (p.cognome || '') + ' ' + (p.nome || '')).toLowerCase().includes(s))
+    .sort((a, b) => listName(a).localeCompare(listName(b), 'it', { sensitivity: 'base' })).slice(0, 8);
+  results.innerHTML = m.map(p => `<button type="button" data-go="${p.id}">${esc(listName(p))} <small>${yearsLabel(p)}</small></button>`).join('') || '';
   results.hidden = !m.length;
 });
 // Invio: sceglie il primo risultato, come il clic

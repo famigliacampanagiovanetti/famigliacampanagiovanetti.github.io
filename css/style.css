@@ -30,6 +30,8 @@ button { cursor: pointer; }
 .results { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #d8d1bd; border-radius: 8px; margin-top: 4px; box-shadow: var(--shadow); max-height: 260px; overflow: auto; z-index: 20; }
 .results button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; }
 .results button:hover, .results button:focus { background: #f0ece0; }
+.priv-btn { display: inline-block; padding: 7px 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: var(--accent-ink); text-decoration: none; font-size: .9rem; white-space: nowrap; }
+.priv-btn:hover { filter: brightness(1.1); }
 .seg { display: inline-flex; border: 1px solid #d8d1bd; border-radius: 8px; overflow: hidden; }
 .seg button { border: 0; background: #fff; padding: 7px 11px; }
 .seg button.on { background: var(--accent); color: var(--accent-ink); }
