@@ -90,8 +90,12 @@ function render() {
 
 function fillRef() {
   const sel = $('#refSel');
-  const list = sortByBirth(db.persone.filter(p => !p.segnaposto));
-  sel.innerHTML = `<option value="">${esc(t('refNone'))}</option>` + list.map(p => `<option value="${p.id}">${esc(displayName(p))}</option>`).join('');
+  // in ordine alfabetico, prima il cognome
+  const label = p => [p.cognome, p.nome].filter(Boolean).join(' ') || displayName(p);
+  const cmp = (a, b) => (a.cognome || '').localeCompare(b.cognome || '', 'it', { sensitivity: 'base' })
+    || (a.nome || '').localeCompare(b.nome || '', 'it', { sensitivity: 'base' });
+  const list = db.persone.filter(p => !p.segnaposto).sort(cmp);
+  sel.innerHTML = `<option value="">${esc(t('refNone'))}</option>` + list.map(p => `<option value="${p.id}">${esc(label(p))}</option>`).join('');
   if (!list.some(p => p.id === refId)) refId = '';
   sel.value = refId;
 }
@@ -113,17 +117,27 @@ function zoomAt(f, cx, cy) {
   view.x = cx - (cx - view.x) * r; view.y = cy - (cy - view.y) * r; view.k = k;
   applyView();
 }
-function focusPerson(id, open = false) {
+const MOVE_MS = 700, POPUP_DELAY_MS = 1000;
+let popupTimer = 0, moveTimer = 0;
+// animate = true: prima lo spostamento al centro, il pop-up si apre 1 secondo dopo che è finito
+function focusPerson(id, open = false, animate = false) {
   const n = lay && lay.nodes.find(x => x.id === id && !x.ghost);
   if (!n) return;
+  clearTimeout(popupTimer); clearTimeout(moveTimer);
   const vw = viewport.clientWidth, vh = viewport.clientHeight;
   view.k = Math.max(view.k, 0.8);
   view.x = vw / 2 - (n.x + CARD.w / 2) * view.k;
   view.y = vh / 2 - (n.y + CARD.h / 2) * view.k;
+  if (animate) {
+    stage.classList.add('anim');
+    moveTimer = setTimeout(() => stage.classList.remove('anim'), MOVE_MS + 50);
+  }
   applyView();
   const el = stage.querySelector(`.card[data-id="${id}"]:not([data-ghost])`);
   if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-  if (open) openModal(id);
+  if (!open) return;
+  if (animate) popupTimer = setTimeout(() => openModal(id), MOVE_MS + POPUP_DELAY_MS);
+  else openModal(id);
 }
 
 const pointers = new Map();
@@ -273,7 +287,7 @@ $('#refSel').onchange = e => {
   refId = e.target.value;
   try { localStorage.setItem('cg_ref', refId); } catch (err) { /* ignore */ }
   // la persona scelta viene portata al centro, evidenziata, con il suo pop-up
-  if (refId) focusPerson(refId, true);
+  if (refId) focusPerson(refId, true, true);
 };
 
 setLang(getLang());
