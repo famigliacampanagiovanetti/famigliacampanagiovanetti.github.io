@@ -272,6 +272,8 @@ $('#lang-en').onclick = () => { setLang('en'); render(); };
 $('#refSel').onchange = e => {
   refId = e.target.value;
   try { localStorage.setItem('cg_ref', refId); } catch (err) { /* ignore */ }
+  // la persona scelta viene portata al centro, evidenziata, con il suo pop-up
+  if (refId) focusPerson(refId, true);
 };
 
 setLang(getLang());
