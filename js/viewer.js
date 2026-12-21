@@ -254,6 +254,12 @@ q.addEventListener('input', () => {
   results.innerHTML = m.map(p => `<button type="button" data-go="${p.id}">${esc(displayName(p))} <small>${yearsLabel(p)}</small></button>`).join('') || '';
   results.hidden = !m.length;
 });
+// Invio: sceglie il primo risultato, come il clic
+q.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const first = results.querySelector('[data-go]');
+  if (first) { e.preventDefault(); first.click(); }
+});
 results.addEventListener('click', e => {
   const b = e.target.closest('[data-go]');
   if (!b) return;
