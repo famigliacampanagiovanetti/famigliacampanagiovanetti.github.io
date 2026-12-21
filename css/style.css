@@ -54,6 +54,11 @@ button { cursor: pointer; }
 .card.M { border-left-color: var(--male); }
 .card.F { border-left-color: var(--female); }
 .card:hover { box-shadow: 0 3px 12px rgba(40, 35, 20, .28); }
+/* con il mouse: il riquadro si ingrandisce un poco e passa sopra agli altri */
+.card { transition: transform .15s ease, box-shadow .15s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { transform: scale(1.5); z-index: 3; box-shadow: 0 8px 22px rgba(40, 35, 20, .35); }
+}
 .card .av { flex: none; width: 62px; height: 82px; border-radius: 10px; background: #ece6d6; display: grid; place-items: center; font-weight: 600; color: var(--muted); overflow: hidden; text-transform: uppercase; }
 .card .av img { width: 100%; height: 100%; object-fit: contain; }
 .card .tx { min-width: 0; line-height: 1.2; }
