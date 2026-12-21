@@ -122,27 +122,36 @@ function zoomAt(f, cx, cy) {
   view.x = cx - (cx - view.x) * r; view.y = cy - (cy - view.y) * r; view.k = k;
   applyView();
 }
-const MOVE_MS = 700, POPUP_DELAY_MS = 1000;
-let popupTimer = 0, moveTimer = 0;
+const MOVE_MS = 700, ZOOM_MS = 500, POPUP_DELAY_MS = 1000;
+const clearBig = () => stage.querySelectorAll('.card.sel-big').forEach(c => c.classList.remove('sel-big'));
+let popupTimer = 0, moveTimer = 0, zoomTimer = 0;
 // animate = true: prima lo spostamento al centro, il pop-up si apre 1 secondo dopo che è finito
 function focusPerson(id, open = false, animate = false) {
   const n = lay && lay.nodes.find(x => x.id === id && !x.ghost);
   if (!n) return;
-  clearTimeout(popupTimer); clearTimeout(moveTimer);
+  clearTimeout(popupTimer); clearTimeout(moveTimer); clearTimeout(zoomTimer);
+  clearBig();
   const vw = viewport.clientWidth, vh = viewport.clientHeight;
-  view.k = Math.max(view.k, 0.8);
-  view.x = vw / 2 - (n.x + CARD.w / 2) * view.k;
-  view.y = vh / 2 - (n.y + CARD.h / 2) * view.k;
-  if (animate) {
-    stage.classList.add('anim');
-    moveTimer = setTimeout(() => stage.classList.remove('anim'), MOVE_MS + 50);
-  }
-  applyView();
+  const centerAt = k => {
+    view.k = k;
+    view.x = vw / 2 - (n.x + CARD.w / 2) * k;
+    view.y = vh / 2 - (n.y + CARD.h / 2) * k;
+    applyView();
+  };
   const el = stage.querySelector(`.card[data-id="${id}"]:not([data-ghost])`);
   if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-  if (!open) return;
-  if (animate) popupTimer = setTimeout(() => openModal(id), MOVE_MS + POPUP_DELAY_MS);
-  else openModal(id);
+  if (!animate) {
+    centerAt(Math.max(view.k, 0.8));
+    if (open) openModal(id);
+    return;
+  }
+  // 1) spostamento al centro, 2) il riquadro si ingrandisce del 90% (come con il mouse),
+  // 3) un secondo dopo si apre il pop-up
+  stage.classList.add('anim');
+  centerAt(Math.max(view.k, 0.8));
+  moveTimer = setTimeout(() => stage.classList.remove('anim'), MOVE_MS + 50);
+  zoomTimer = setTimeout(() => { if (el) el.classList.add('sel-big'); }, MOVE_MS);
+  if (open) popupTimer = setTimeout(() => openModal(id), MOVE_MS + ZOOM_MS + POPUP_DELAY_MS);
 }
 
 const pointers = new Map();
@@ -243,7 +252,7 @@ function openModal(id) {
   modal.dataset.id = id;
   overlay.hidden = false;
 }
-function closeModal() { overlay.hidden = true; }
+function closeModal() { overlay.hidden = true; clearBig(); }
 overlay.addEventListener('click', async e => {
   if (e.target === overlay || e.target.closest('[data-close]')) return closeModal();
   const go = e.target.closest('[data-go]');
