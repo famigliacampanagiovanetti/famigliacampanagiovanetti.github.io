@@ -367,6 +367,45 @@
     "pmxqy5ek3s"
    ],
    "deceduto": true
+  },
+  {
+   "id": "p7sh4e51z3",
+   "nome": "Alessandro",
+   "cognome": "",
+   "sesso": "M",
+   "genitori": [
+    "pwppiunjqo"
+   ]
+  },
+  {
+   "id": "pd1vpvolli",
+   "nome": "Enzo",
+   "cognome": "Pesci",
+   "sesso": "M",
+   "genitori": [],
+   "nascita": "1970"
+  },
+  {
+   "id": "pcbvjwgf5y",
+   "nome": "Tobias",
+   "cognome": "Pesci",
+   "sesso": "M",
+   "genitori": [
+    "pd1vpvolli"
+   ],
+   "foto": "media/6xlrlznxtxuvuw.jpg",
+   "nascita": "2006"
+  },
+  {
+   "id": "p7o1f58ybi",
+   "nome": "Ester",
+   "cognome": "Pesci",
+   "sesso": "F",
+   "genitori": [
+    "pd1vpvolli"
+   ],
+   "foto": "media/q8ffdhazeyyzng.jpg",
+   "nascita": "2009"
   }
  ],
  "unioni": [
@@ -406,6 +445,10 @@
   [
    "p9142i7abq",
    "p7dmk08abr"
+  ],
+  [
+   "pc8f08cijr",
+   "pd1vpvolli"
   ]
  ]
 }
