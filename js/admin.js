@@ -356,10 +356,12 @@ function renderAdd(base) {
   $('#b_cancel').onclick = () => { mode = 'view'; render(); };
   $('#b_ok').onclick = () => {
     try {
-      const d = readFields();
-      if (d.sesso !== c.sex) throw new Error('Il sesso scelto non coincide.');
-      const steps = buildSteps(c.rel, d.sesso, c.o);
+      if (!c.sex) throw new Error('Scegli il sesso della persona.');
+      const steps = buildSteps(c.rel, c.sex, c.o);
       const choices = resolveChoices(base.id, steps);
+      // persona già presente: si collega soltanto, senza leggere il modulo dei dati
+      const d = choices[steps.length - 1] === 'new' ? readFields() : null;
+      if (d && d.sesso !== c.sex) throw new Error('Il sesso scelto non coincide.');
       let newId;
       mutate(() => { newId = applyRelation(db, base.id, steps, choices, d, c.rel === 'figlio' ? { altroGenitore: c.altro } : {}); });
       selected = newId; mode = 'view';
@@ -398,27 +400,30 @@ function drawOpts(base) {
     const sp = spousesOf(db, base.id);
     if (sp.length) h += sel('o_altro', c.altro, { label: 'Altro genitore', items: [['', 'Nessuno / non indicato'], ...sp.map(s => [s.id, dn(s)])] });
   }
-  // passi intermedi / fusione con segnaposto
+  // persone di collegamento (devono esistere) e scelta tra persona nuova o già presente
+  let esistente = false;
   if (c.sex) {
     const steps = buildSteps(c.rel, c.sex, o);
     let cur = base.id;
-    steps.forEach((st, i) => {
-      const last = i === steps.length - 1;
-      const cands = cur ? candidates(db, cur, st, last) : [];
-      let ch = c.choices[i];
-      if (ch === undefined) ch = last ? 'new' : (cands[0] ? cands[0].id : 'new');
-      if (ch !== 'new' && !cands.some(x => x.id === ch)) ch = 'new';
-      if (cands.length) {
-        const label = last ? 'Questa persona è la stessa di un segnaposto già presente?' : `Quale ${(ROLE[st.role] || 'persona').toLowerCase()}?`;
-        const items = [...cands.map(x => [x.id, (last ? 'Sì, completa: ' : '') + dn(x)]), ['new', last ? 'No, è una persona nuova' : 'Una nuova persona (segnaposto)']];
-        h += `<label class="wide">${label}<select data-step="${i}">${items.map(([v, l]) => `<option value="${v}" ${v === ch ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+    for (let i = 0; i < steps.length; i++) {
+      const st = steps[i], last = i === steps.length - 1;
+      const cands = candidates(db, cur, st, last);
+      if (!last && !cands.length) {
+        h += `<div class="hint wide"><b>Prima inserisci ${esc((ROLE[st.role] || 'la persona').toLowerCase())}</b> di ${esc(dn(byId(db, cur)))}: l'albero non crea persone ipotizzate.</div>`;
+        break;
       }
-      cur = ch === 'new' ? null : ch;
-    });
-    if (steps.length > 1 || (c.rel === 'fratello' && !(base.genitori || []).length)) {
-      h += `<div class="hint">Se mancano persone di collegamento, verranno create come <b>segnaposto</b> tratteggiati, da completare più avanti.</div>`;
+      let ch = c.choices[i];
+      if (ch === undefined) ch = last ? 'new' : cands[0].id;
+      if (ch !== 'new' && !cands.some(x => x.id === ch)) ch = last ? 'new' : cands[0].id;
+      const label = last ? 'È una persona già nell\'albero?' : `Quale ${(ROLE[st.role] || 'persona').toLowerCase()}?`;
+      const items = [...(last ? [['new', 'No, è una persona nuova']] : []), ...cands.map(x => [x.id, (last ? 'Sì, collega: ' : '') + dn(x)])];
+      h += `<label class="wide">${label}<select data-step="${i}">${items.map(([v, l]) => `<option value="${v}" ${v === ch ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+      if (last) esistente = ch !== 'new';
+      cur = ch;
     }
   } else h += '<div class="hint">Scegli il sesso per continuare.</div>';
+  $('#pfbox').hidden = esistente;
+  $('#pfbox').previousElementSibling.hidden = esistente;
   box.innerHTML = `<div class="grid2">${h}</div>`;
   box.querySelectorAll('select').forEach(s => {
     s.onchange = () => {

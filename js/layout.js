@@ -8,7 +8,8 @@ import { year } from './model.js';
 export const CARD = { w: 188, h: 100, gapX: 26, coupleGap: 12, gapY: 80, treeGap: 70, parentGap: 40 };
 
 // Disposizione di un singolo blocco di persone (usata da layout, in fondo al file).
-function layoutBlock(db) {
+// `low`: persone disegnate un po' più in basso della loro generazione (vedi BASSO).
+function layoutBlock(db, low = new Set()) {
   const P = new Map(db.persone.map(p => [p.id, p]));
   const hasPar = p => (p.genitori || []).some(id => P.has(id));
   const unioni = db.unioni.filter(([a, b]) => P.has(a) && P.has(b));
@@ -54,6 +55,7 @@ function layoutBlock(db) {
     return order(hd);
   };
 
+  const drop = u => (low.has(u.head) ? BASSO : 0);
   const sortKey = p => (year(p.nascita) || '9999') + (p.nome || '');
   const placed = new Set();
   const linkMap = new Map(); // id del figlio -> unità del genitore che gli sta in un altro albero
@@ -136,20 +138,22 @@ function layoutBlock(db) {
     const nodes = [], lines = [], units = [];
     (function put(n, x, y) {
       n.x = x; n.y = y; n.cx = x + n.uw / 2; n.hx = x + n.hoff;
-      n.stemY = n.ids.length % 2 === 0 ? y + h / 2 : y + h;
+      const ay = y + drop(n);   // altezza effettiva (n.y resta quella della generazione)
+      n.stemY = n.ids.length % 2 === 0 ? ay + h / 2 : ay + h;
       units.push(n);
-      n.ids.forEach((id, i) => nodes.push({ id, x: x + i * (w + coupleGap), y }));
+      n.ids.forEach((id, i) => nodes.push({ id, x: x + i * (w + coupleGap), y: ay }));
       for (let i = 1; i < n.ids.length; i++) {
         const xr = x + (i - 1) * (w + coupleGap) + w;
-        lines.push([xr, y + h / 2, xr + coupleGap, y + h / 2, isEx(n.ids[i - 1], n.ids[i]) ? 1 : 0]);
+        lines.push([xr, ay + h / 2, xr + coupleGap, ay + h / 2, isEx(n.ids[i - 1], n.ids[i]) ? 1 : 0]);
       }
       n.kids.forEach(k => put(k, x + k.ox, y + h + gapY));
       if (n.kids.length) {
-        const yb = y + h + gapY / 2;
+        const lowKids = n.kids.some(k => drop(k));
+        const yb = lowKids ? y + h + gapY + BASSO - BUS : ay + h + gapY / 2;
         const xs = n.kids.map(k => k.hx);
         lines.push([n.cx, n.stemY, n.cx, yb]);
         lines.push([Math.min(...xs, n.cx), yb, Math.max(...xs, n.cx), yb]);
-        n.kids.forEach(k => lines.push([k.hx, yb, k.hx, y + h + gapY]));
+        n.kids.forEach(k => lines.push([k.hx, yb, k.hx, y + h + gapY + drop(k)]));
       }
     })(t, 0, 0);
     return { root: t, nodes, lines, units, dx: 0, dy: 0, ti };
@@ -247,7 +251,7 @@ function layoutBlock(db) {
   for (const l of links) {
     const px = l.u.cx + l.pt.dx, py = l.u.stemY + l.pt.dy;
     const tx = l.card.x + l.ct.dx + w / 2, ty = l.card.y + l.ct.dy;
-    const yb = Math.max(ty - gapY / 2, l.u.y + l.pt.dy + h + gapY / 2);
+    const yb = Math.max(ty - (low.has(l.cid) ? BUS : gapY / 2), l.u.y + drop(l.u) + l.pt.dy + h + gapY / 2);
     lines.push([px, py, px, yb], [Math.min(px, tx), yb, Math.max(px, tx), yb], [tx, yb, tx, ty]);
   }
   const minX = nodes.length ? Math.min(...nodes.map(n => n.x)) : 0;
@@ -264,6 +268,9 @@ function layoutBlock(db) {
 // tre blocchi disposti separatamente e affiancati: parenti di Fabio | coppia e discendenti
 // | parenti di Eleonora. Nessun blocco può invadere lo spazio di un altro.
 const FABIO = 'radice1', ELEONORA = 'radice2';
+// Fabio, Eleonora, i loro fratelli e tutti i loro discendenti stanno BASSO pixel più sotto dei
+// cugini: la linea che unisce i fratelli passa così sotto i riquadri dei cugini, senza toccarli.
+const BASSO = 140, BUS = 20;   // BUS: distanza della linea dei fratelli sopra i loro riquadri
 
 export function layout(db) {
   const P = new Map(db.persone.map(p => [p.id, p]));
@@ -289,9 +296,14 @@ export function layout(db) {
   const left = relatives(FABIO), right = relatives(ELEONORA);
   right.forEach(id => { if (left.has(id)) right.delete(id); });
 
+  const low = new Set([FABIO, ELEONORA]);
+  for (const me of [FABIO, ELEONORA]) par(me).forEach(g => kids(g).forEach(k => low.add(k)));
+  // coniugi e discendenti, anche quelli registrati con il solo genitore acquisito
+  for (const id of low) [...spouses(id), ...kids(id)].forEach(x => low.add(x));
+
   const sub = keep => {
     const persone = db.persone.filter(p => keep(p.id));
-    return persone.length ? layoutBlock({ ...db, persone }) : null;
+    return persone.length ? layoutBlock({ ...db, persone }, low) : null;
   };
   const core = sub(id => !left.has(id) && !right.has(id));
   const A = sub(id => left.has(id)), B = sub(id => right.has(id));
@@ -301,7 +313,7 @@ export function layout(db) {
   // altezza: i genitori un livello sopra al figlio
   const dyFor = (blk, me) => {
     const g = blk && par(me).map(id => card(blk, id)).find(Boolean);
-    return g ? card(core, me).y - h - gapY - g.y : 0;
+    return g ? card(core, me).y - BASSO - h - gapY - g.y : 0;
   };
   const dyA = dyFor(A, FABIO), dyB = dyFor(B, ELEONORA);
   const minDy = Math.min(0, dyA, dyB);
@@ -326,8 +338,8 @@ export function layout(db) {
     const c = placed.get(me);
     const px = gs.reduce((t, g) => t + g.x + w / 2, 0) / gs.length;
     const py = gs.length > 1 ? gs[0].y + h / 2 : gs[0].y + h;
-    // stessa altezza della linea dei fratelli, così diventa un'unica linea e non ne incrocia le discese
-    const yb = c.y - gapY / 2, tx = c.x + w / 2;
+    // stessa altezza della linea dei fratelli: è un'unica linea
+    const yb = c.y - BUS, tx = c.x + w / 2;
     lines.push([px, py, px, yb, 0], [px, yb, tx, yb, 0], [tx, yb, tx, c.y, 0]);
   }
 

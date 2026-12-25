@@ -140,82 +140,103 @@ function sibCandidates(db, from, sex, lato) {
     need.every(g => (x.genitori || []).includes(g.id)));
 }
 
-// Candidati esistenti per un passo. Per l'ultimo passo solo segnaposto (per fonderli).
+// Regola: non si creano mai persone ipotizzate. Ogni persona di collegamento deve essere
+// già inserita; l'unica persona nuova è quella di cui si compilano i dati.
+// Passi intermedi: i parenti già registrati. Ultimo passo: chiunque sia già nell'albero.
 export function candidates(db, fromId, step, isLast) {
   const from = byId(db, fromId);
   if (!from) return [];
-  let list = [];
-  if (step.t === 'up') list = genitoriOf(db, from).filter(p => p.sesso === step.sex);
-  else if (step.t === 'down') list = childrenOf(db, fromId).filter(p => p.sesso === step.sex);
-  else if (step.t === 'spouse') list = spousesOf(db, fromId).filter(p => p.sesso === step.sex);
-  else if (step.t === 'sib') list = sibCandidates(db, from, step.sex, step.lato);
-  return isLast ? list.filter(p => p.segnaposto) : list;
+  if (isLast) return db.persone.filter(p => p.id !== fromId && p.sesso === step.sex && !linkError(db, from, step, p));
+  if (step.t === 'up') return genitoriOf(db, from).filter(p => p.sesso === step.sex);
+  if (step.t === 'down') return childrenOf(db, fromId).filter(p => p.sesso === step.sex);
+  if (step.t === 'spouse') return spousesOf(db, fromId).filter(p => p.sesso === step.sex);
+  if (step.t === 'sib') return sibCandidates(db, from, step.sex, step.lato);
+  return [];
 }
 
-function newPlaceholder(db, sex, ruolo, di) {
-  const p = { id: uid(), nome: '', cognome: '', sesso: sex, genitori: [], segnaposto: { ruolo, di } };
-  db.persone.push(p);
-  return p;
+// genitori che un fratello/sorella di `from` deve avere
+function sibParents(db, from, lato) {
+  const gen = genitoriOf(db, from);
+  if (lato === 'padre') return gen.filter(g => g.sesso !== 'F').slice(0, 1);
+  if (lato === 'madre') return gen.filter(g => g.sesso === 'F').slice(0, 1);
+  return gen;
 }
-function ensureParent(db, from, sex, ruolo) {
-  const found = genitoriOf(db, from).find(p => p.sesso === sex);
-  if (found) return found;
-  if ((from.genitori || []).length >= 2) throw new Error('Questa persona ha già due genitori.');
-  const n = newPlaceholder(db, sex, ruolo, from.id);
-  from.genitori = [...(from.genitori || []), n.id];
-  const other = genitoriOf(db, from).find(p => p.id !== n.id);
-  if (other) addUnion(db, other.id, n.id);
-  return n;
-}
+const isAncestor = (db, a, p, seen = new Set()) => genitoriOf(db, p).some(g =>
+  g.id === a || (!seen.has(g.id) && seen.add(g.id) && isAncestor(db, a, g, seen)));
+const parentsError = (db, child, extra) => {
+  const all = [...new Set([...(child.genitori || []), ...extra])].map(id => byId(db, id)).filter(Boolean);
+  if (all.length > 2 || (all.length === 2 && all[0].sesso === all[1].sesso)) return 'I genitori non coincidono con quelli già registrati.';
+  return '';
+};
 
-function createStep(db, fromId, step, extra = {}) {
-  const from = byId(db, fromId);
-  const di = extra.di || fromId;
-  if (step.t === 'up') return ensureParent(db, from, step.sex, step.role).id;
-  if (step.t === 'down') {
-    const n = newPlaceholder(db, step.sex, step.role, di);
-    n.genitori = [fromId];
-    if (extra.altroGenitore && byId(db, extra.altroGenitore) && extra.altroGenitore !== fromId) {
-      n.genitori.push(extra.altroGenitore);
-      addUnion(db, fromId, extra.altroGenitore);
-    }
-    return n.id;
+// Perché il legame tra `from` e la persona `p` non è possibile ('' = si può fare).
+function linkError(db, from, step, p, extra = {}) {
+  if (p.id === from.id) return 'È la stessa persona.';
+  if (step.t === 'up') {
+    if ((from.genitori || []).includes(p.id)) return 'È già suo genitore.';
+    if (isAncestor(db, from.id, p)) return 'È un suo discendente.';
+    return parentsError(db, from, [p.id]);
   }
-  if (step.t === 'spouse') {
-    const n = newPlaceholder(db, step.sex, step.role, di);
-    addUnion(db, fromId, n.id);
-    return n.id;
+  if (step.t === 'spouse') return spousesOf(db, from.id).some(s => s.id === p.id) ? 'Sono già coniugi.' : '';
+  if (step.t === 'down') {
+    if ((p.genitori || []).includes(from.id)) return 'È già suo figlio.';
+    if (p.id === extra.altroGenitore || isAncestor(db, p.id, from)) return 'È un suo antenato o l\'altro genitore.';
+    return parentsError(db, p, [from.id, ...(extra.altroGenitore ? [extra.altroGenitore] : [])]);
   }
   if (step.t === 'sib') {
-    let gen;
-    if (step.lato === 'padre') gen = [ensureParent(db, from, 'M', 'padre')];
-    else if (step.lato === 'madre') gen = [ensureParent(db, from, 'F', 'madre')];
-    else if (!(from.genitori || []).length) gen = [ensureParent(db, from, 'M', 'padre'), ensureParent(db, from, 'F', 'madre')];
-    else gen = genitoriOf(db, from);
-    const n = newPlaceholder(db, step.sex, step.role, di);
-    n.genitori = gen.map(g => g.id);
-    return n.id;
+    const gen = sibParents(db, from, step.lato);
+    if (!gen.length) return 'Prima inserisci il genitore che hanno in comune.';
+    if (gen.every(g => (p.genitori || []).includes(g.id))) return 'Sono già fratelli.';
+    if (gen.some(g => g.id === p.id) || isAncestor(db, p.id, from)) return 'È un suo antenato.';
+    return parentsError(db, p, gen.map(g => g.id));
   }
-  throw new Error('Passo sconosciuto');
+  return 'Passo sconosciuto';
 }
 
-// choices[i]: id esistente | 'new'. Per i passi intermedi, se non indicato si usa il primo candidato.
-// data: campi della persona reale. Ritorna l'id della persona finale.
+function link(db, from, step, p, extra) {
+  if (step.t === 'spouse') return addUnion(db, from.id, p.id);
+  if (step.t === 'up') {
+    const other = genitoriOf(db, from)[0];
+    from.genitori = [...(from.genitori || []), p.id];
+    if (other) addUnion(db, other.id, p.id);
+    return;
+  }
+  const add = step.t === 'sib' ? sibParents(db, from, step.lato).map(g => g.id)
+    : [from.id, ...(byId(db, extra.altroGenitore) && extra.altroGenitore !== from.id ? [extra.altroGenitore] : [])];
+  p.genitori = [...new Set([...(p.genitori || []), ...add])];
+  if (step.t === 'down' && add.length === 2) addUnion(db, add[0], add[1]);
+}
+
+// Stesso nome, cognome e sesso, e anno di nascita uguale o mancante: probabile doppione.
+export function findDuplicate(db, data) {
+  const k = p => fullName(p).trim().toLowerCase();
+  return db.persone.find(p => k(p) === k(data) && p.sesso === data.sesso &&
+    (!year(p.nascita) || !year(data.nascita) || year(p.nascita) === year(data.nascita)));
+}
+
+// choices[i]: id esistente | 'new' (solo all'ultimo passo). Ritorna l'id della persona finale.
+// Se l'ultima scelta è una persona già presente viene solo collegata: i suoi dati non cambiano.
 export function applyRelation(db, baseId, steps, choices, data, extra = {}) {
-  let cur = baseId;
-  steps.forEach((st, i) => {
-    const last = i === steps.length - 1;
-    const cands = candidates(db, cur, st, last);
-    let id = choices[i];
-    if (id === undefined) id = last ? 'new' : (cands[0] ? cands[0].id : 'new');
-    if (id !== 'new' && !cands.some(c => c.id === id)) id = 'new';
-    if (id === 'new') id = createStep(db, cur, st, last ? { ...extra, di: baseId } : { di: baseId });
-    cur = id;
-  });
-  const target = byId(db, cur);
-  Object.assign(target, data);
-  delete target.segnaposto;
-  return cur;
+  let cur = byId(db, baseId);
+  for (let i = 0; i < steps.length - 1; i++) {
+    const cands = candidates(db, cur.id, steps[i], false);
+    const next = choices[i] === undefined ? cands[0] : cands.find(c => c.id === choices[i]);
+    if (!next) throw new Error('Prima inserisci la persona di collegamento (' + steps[i].role + ').');
+    cur = next;
+  }
+  const step = steps[steps.length - 1];
+  const chosen = choices[steps.length - 1];
+  const old = chosen && chosen !== 'new' ? byId(db, chosen) : null;
+  if (!old) {
+    const dup = findDuplicate(db, data);
+    if (dup) throw new Error(fullName(dup) + ' è già nell\'albero: sceglila dall\'elenco delle persone presenti.');
+  }
+  const p = old || { id: uid(), genitori: [], ...data };
+  const err = linkError(db, cur, step, p, extra);
+  if (err) throw new Error(err);
+  if (!old) db.persone.push(p);
+  link(db, cur, step, p, extra);
+  return p.id;
 }
 
 export function removePerson(db, id) {

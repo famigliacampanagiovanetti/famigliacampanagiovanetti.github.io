@@ -34,7 +34,9 @@ function yearsLabel(p) {
   if (p.segnaposto) return '';
   const b = year(p.nascita), d = p.morte ? year(p.morte) : '';
   if (!p.deceduto) return b ? esc(b) : '';
-  const txt = b && d ? `${b} – ${d}` : b ? String(b) : d ? `– ${d}` : '';
+  // solo la nascita: la candela va dopo, al posto della data di morte
+  if (b && !d) return esc(b) + ' – ' + CANDLE;
+  const txt = b ? `${b} – ${d}` : d ? `– ${d}` : '';
   return CANDLE + (txt ? ' ' + esc(txt) : '');
 }
 

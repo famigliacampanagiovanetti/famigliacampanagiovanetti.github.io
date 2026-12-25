@@ -1,0 +1,501 @@
+{
+ "versione": 1,
+ "persone": [
+  {
+   "id": "radice1",
+   "nome": "Fabio",
+   "cognome": "Giovanetti",
+   "sesso": "M",
+   "genitori": [
+    "pim6tph9ns",
+    "pd8btjies0"
+   ],
+   "foto": "media/ts96mshz1zqxaw.jpg",
+   "nascita": "1969"
+  },
+  {
+   "id": "radice2",
+   "nome": "Eleonora",
+   "cognome": "Campana",
+   "sesso": "F",
+   "genitori": [
+    "p9t0qxugiv",
+    "plw6il0hds"
+   ],
+   "foto": "media/9ybro1zmumdzua.jpg",
+   "nascita": "1970"
+  },
+  {
+   "id": "pim6tph9ns",
+   "nome": "Matteo (Tino)",
+   "cognome": "Giovanetti",
+   "sesso": "M",
+   "genitori": [
+    "p9142i7abq",
+    "p7dmk08abr"
+   ],
+   "foto": "media/bujyo6jbiyiuaw.jpg",
+   "nascita": "1942"
+  },
+  {
+   "id": "p9t0qxugiv",
+   "nome": "Fernanda",
+   "cognome": "Prioli",
+   "sesso": "F",
+   "genitori": [
+    "p022p8lc3r",
+    "pyy2naho99"
+   ],
+   "foto": "media/pjtb4las0b0azq.jpg"
+  },
+  {
+   "id": "plw6il0hds",
+   "nome": "Antonino Carlo (Nino)",
+   "cognome": "Campana",
+   "sesso": "M",
+   "genitori": [
+    "p32kep7k3s",
+    "pod02m6oq5"
+   ],
+   "foto": "media/5tebyscy9vrrna.jpg",
+   "deceduto": true,
+   "nascita": "1940-11-04",
+   "morte": "2026-05-16",
+   "luogo": "Rimini"
+  },
+  {
+   "id": "pd8btjies0",
+   "nome": "Gabriella",
+   "cognome": "Gaspari",
+   "sesso": "F",
+   "genitori": [
+    "p3if0cz67k",
+    "pdu8en767k"
+   ],
+   "foto": "media/cra2n694xlpo9w.jpg",
+   "deceduto": true,
+   "nascita": "1948-06-10",
+   "morte": "2021-11-30",
+   "luogo": "Rimini"
+  },
+  {
+   "id": "p4eu5ix589",
+   "nome": "Giampaolo",
+   "cognome": "Campana",
+   "sesso": "M",
+   "genitori": [
+    "p9t0qxugiv",
+    "plw6il0hds"
+   ],
+   "foto": "media/kzozg95k7wahvq.jpg",
+   "nascita": "1968"
+  },
+  {
+   "id": "pc8f08cijr",
+   "nome": "Eileen",
+   "cognome": "Campana",
+   "sesso": "F",
+   "genitori": [
+    "p9t0qxugiv",
+    "plw6il0hds"
+   ],
+   "foto": "media/ccj1ahxx4xax0q.jpg",
+   "nascita": "1972"
+  },
+  {
+   "id": "pyj3lcjl9z",
+   "nome": "Francesca",
+   "cognome": "Giovanetti",
+   "sesso": "F",
+   "genitori": [
+    "pim6tph9ns",
+    "pd8btjies0"
+   ],
+   "foto": "media/iyuehwh1amozma.jpg",
+   "nascita": "1972"
+  },
+  {
+   "id": "pxrxuk3ecn",
+   "nome": "Margherita",
+   "cognome": "Giovanetti",
+   "sesso": "F",
+   "genitori": [
+    "radice1",
+    "radice2"
+   ],
+   "foto": "media/cvpuliqxmttzbq.jpg",
+   "nascita": "2004"
+  },
+  {
+   "id": "pcxwkvd40m",
+   "nome": "Davide",
+   "cognome": "Giovanetti",
+   "sesso": "M",
+   "genitori": [
+    "radice1",
+    "radice2"
+   ],
+   "foto": "media/0e6i8luoxdciia.jpg",
+   "nascita": "2007"
+  },
+  {
+   "id": "pbb6amet8u",
+   "nome": "Giacomo",
+   "cognome": "Giovanetti",
+   "sesso": "M",
+   "genitori": [
+    "radice1",
+    "radice2"
+   ],
+   "foto": "media/01tz4khtnxjwpa.jpg",
+   "nascita": "2000"
+  },
+  {
+   "id": "pqrtzje6eq",
+   "nome": "Stefano",
+   "cognome": "Sammaritani",
+   "sesso": "M",
+   "genitori": []
+  },
+  {
+   "id": "ppdd17fdx6",
+   "nome": "Samuele",
+   "cognome": "Sammaritani",
+   "sesso": "M",
+   "genitori": [
+    "pqrtzje6eq"
+   ],
+   "foto": "media/nczf5lapcdml5a.jpg",
+   "nascita": "2001"
+  },
+  {
+   "id": "p2vypwy2nd",
+   "nome": "Giulia",
+   "cognome": "Sammaritani",
+   "sesso": "F",
+   "genitori": [
+    "pqrtzje6eq"
+   ],
+   "foto": "media/gv9housdkfnzgw.jpg",
+   "nascita": "2004"
+  },
+  {
+   "id": "pwppiunjqo",
+   "nome": "Barbara",
+   "cognome": "Cimatti",
+   "sesso": "F",
+   "genitori": [],
+   "foto": "media/v7yovnwvo9nayg.jpg"
+  },
+  {
+   "id": "p3if0cz67k",
+   "nome": "Aldo",
+   "cognome": "Gaspari",
+   "sesso": "M",
+   "genitori": [],
+   "deceduto": true
+  },
+  {
+   "id": "pdu8en767k",
+   "nome": "Guerrina",
+   "cognome": "Montanari",
+   "sesso": "F",
+   "genitori": [],
+   "deceduto": true
+  },
+  {
+   "id": "p5hu86e67k",
+   "nome": "Paola",
+   "cognome": "Gaspari",
+   "sesso": "F",
+   "genitori": [
+    "p3if0cz67k",
+    "pdu8en767k"
+   ],
+   "nascita": "1942"
+  },
+  {
+   "id": "p7fcqdbhpb",
+   "nome": "Graziella",
+   "cognome": "Gaspari",
+   "sesso": "F",
+   "genitori": [
+    "p3if0cz67k",
+    "pdu8en767k"
+   ]
+  },
+  {
+   "id": "p022p8lc3r",
+   "nome": "Oraldo",
+   "cognome": "Prioli",
+   "sesso": "M",
+   "genitori": [],
+   "deceduto": true,
+   "nascita": "1915-05-02"
+  },
+  {
+   "id": "p0wl83xc3s",
+   "nome": "Luigi",
+   "cognome": "Prioli",
+   "sesso": "M",
+   "genitori": [
+    "p022p8lc3r",
+    "pyy2naho99"
+   ]
+  },
+  {
+   "id": "p32kep7k3s",
+   "nome": "Giuseppe (Pippo)",
+   "cognome": "Campana",
+   "sesso": "M",
+   "genitori": [],
+   "deceduto": true,
+   "nascita": "1907"
+  },
+  {
+   "id": "pyff1ywk3s",
+   "nome": "Aurora",
+   "cognome": "Campana",
+   "sesso": "F",
+   "genitori": [
+    "p32kep7k3s",
+    "pod02m6oq5"
+   ]
+  },
+  {
+   "id": "ppul1aqrjr",
+   "nome": "Natalia",
+   "cognome": "Campana",
+   "sesso": "F",
+   "genitori": [
+    "p32kep7k3s",
+    "pod02m6oq5"
+   ]
+  },
+  {
+   "id": "pdlxnoj20f",
+   "nome": "Dario",
+   "cognome": "Campana",
+   "sesso": "M",
+   "genitori": [
+    "p32kep7k3s",
+    "pod02m6oq5"
+   ]
+  },
+  {
+   "id": "p9142i7abq",
+   "nome": "Darciso",
+   "cognome": "Giovanetti",
+   "sesso": "M",
+   "genitori": [],
+   "deceduto": true
+  },
+  {
+   "id": "p7dmk08abr",
+   "nome": "Rosina",
+   "cognome": "Crescentini",
+   "sesso": "F",
+   "genitori": [],
+   "deceduto": true,
+   "morte": "2000-01-02",
+   "luogo": "Rimini"
+  },
+  {
+   "id": "pc7tpfyabr",
+   "nome": "Giliana",
+   "cognome": "Giovanetti",
+   "sesso": "F",
+   "genitori": [
+    "p9142i7abq",
+    "p7dmk08abr"
+   ]
+  },
+  {
+   "id": "p17k8gonhr",
+   "nome": "Noemi",
+   "cognome": "Giovanetti",
+   "sesso": "F",
+   "genitori": [
+    "p9142i7abq",
+    "p7dmk08abr"
+   ],
+   "deceduto": true
+  },
+  {
+   "id": "pzbgn3tvyr",
+   "nome": "Lucio",
+   "cognome": "Campana",
+   "sesso": "M",
+   "genitori": [
+    "pdlxnoj20f"
+   ],
+   "deceduto": true
+  },
+  {
+   "id": "p049xrboys",
+   "nome": "Alberto",
+   "cognome": "Campana",
+   "sesso": "M",
+   "genitori": [
+    "p32kep7k3s",
+    "pod02m6oq5"
+   ],
+   "deceduto": true
+  },
+  {
+   "id": "p7sh4e51z3",
+   "nome": "Alessandro",
+   "cognome": "",
+   "sesso": "M",
+   "genitori": [
+    "pwppiunjqo"
+   ]
+  },
+  {
+   "id": "pd1vpvolli",
+   "nome": "Enzo",
+   "cognome": "Pesci",
+   "sesso": "M",
+   "genitori": [],
+   "nascita": "1970"
+  },
+  {
+   "id": "pcbvjwgf5y",
+   "nome": "Tobias",
+   "cognome": "Pesci",
+   "sesso": "M",
+   "genitori": [
+    "pd1vpvolli"
+   ],
+   "foto": "media/6xlrlznxtxuvuw.jpg",
+   "nascita": "2006"
+  },
+  {
+   "id": "p7o1f58ybi",
+   "nome": "Ester",
+   "cognome": "Pesci",
+   "sesso": "F",
+   "genitori": [
+    "pd1vpvolli"
+   ],
+   "foto": "media/q8ffdhazeyyzng.jpg",
+   "nascita": "2009"
+  },
+  {
+   "id": "pk9frauew1",
+   "nome": "Mara",
+   "cognome": "Parma",
+   "sesso": "F",
+   "genitori": [],
+   "nascita": "1951"
+  },
+  {
+   "id": "p1pllm81i8",
+   "nome": "Michela",
+   "cognome": "Prioli",
+   "sesso": "F",
+   "genitori": [
+    "pk9frauew1"
+   ],
+   "nascita": "1981"
+  },
+  {
+   "id": "p57n6c9qog",
+   "nome": "Manuela",
+   "cognome": "Prioli",
+   "sesso": "F",
+   "genitori": [
+    "p0wl83xc3s"
+   ],
+   "nascita": "1984"
+  },
+  {
+   "id": "pyy2naho99",
+   "nome": "Nora",
+   "cognome": "Monduzzi",
+   "sesso": "F",
+   "genitori": [
+    "pjhqs1rw7x"
+   ],
+   "deceduto": true,
+   "nascita": "1915-10-08"
+  },
+  {
+   "id": "pjhqs1rw7x",
+   "nome": "Lucia",
+   "cognome": "Cavina",
+   "sesso": "F",
+   "genitori": [],
+   "deceduto": true,
+   "nascita": "1876"
+  },
+  {
+   "id": "prmjo0m6jh",
+   "nome": "Pietro",
+   "cognome": "Monduzzi",
+   "sesso": "M",
+   "genitori": [],
+   "deceduto": true
+  },
+  {
+   "id": "pod02m6oq5",
+   "nome": "Giuseppina",
+   "cognome": "Giusti",
+   "sesso": "F",
+   "genitori": [],
+   "deceduto": true,
+   "nascita": "1907-09-08"
+  }
+ ],
+ "unioni": [
+  [
+   "radice1",
+   "radice2"
+  ],
+  [
+   "p9t0qxugiv",
+   "plw6il0hds"
+  ],
+  [
+   "pim6tph9ns",
+   "pd8btjies0"
+  ],
+  [
+   "pyj3lcjl9z",
+   "pqrtzje6eq",
+   1
+  ],
+  [
+   "p4eu5ix589",
+   "pwppiunjqo"
+  ],
+  [
+   "p3if0cz67k",
+   "pdu8en767k"
+  ],
+  [
+   "p9142i7abq",
+   "p7dmk08abr"
+  ],
+  [
+   "pc8f08cijr",
+   "pd1vpvolli"
+  ],
+  [
+   "p0wl83xc3s",
+   "pk9frauew1"
+  ],
+  [
+   "p022p8lc3r",
+   "pyy2naho99"
+  ],
+  [
+   "pjhqs1rw7x",
+   "prmjo0m6jh"
+  ],
+  [
+   "p32kep7k3s",
+   "pod02m6oq5"
+  ]
+ ]
+}
