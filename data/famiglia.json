@@ -406,6 +406,34 @@
    ],
    "foto": "media/q8ffdhazeyyzng.jpg",
    "nascita": "2009"
+  },
+  {
+   "id": "pk9frauew1",
+   "nome": "Mara",
+   "cognome": "Parma",
+   "sesso": "F",
+   "genitori": [],
+   "nascita": "1951"
+  },
+  {
+   "id": "p1pllm81i8",
+   "nome": "Michela",
+   "cognome": "Prioli",
+   "sesso": "F",
+   "genitori": [
+    "pk9frauew1"
+   ],
+   "nascita": "1981"
+  },
+  {
+   "id": "p57n6c9qog",
+   "nome": "Manuela",
+   "cognome": "Prioli",
+   "sesso": "F",
+   "genitori": [
+    "p0wl83xc3s"
+   ],
+   "nascita": "1984"
   }
  ],
  "unioni": [
@@ -449,6 +477,10 @@
   [
    "pc8f08cijr",
    "pd1vpvolli"
+  ],
+  [
+   "p0wl83xc3s",
+   "pk9frauew1"
   ]
  ]
 }
