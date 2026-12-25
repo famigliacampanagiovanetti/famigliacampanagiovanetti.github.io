@@ -256,14 +256,12 @@
   },
   {
    "id": "p32kep7k3s",
-   "nome": "",
-   "cognome": "",
+   "nome": "Giuseppe (Pippo)",
+   "cognome": "Campana",
    "sesso": "M",
    "genitori": [],
-   "segnaposto": {
-    "ruolo": "padre",
-    "di": "plw6il0hds"
-   }
+   "deceduto": true,
+   "nascita": "1907"
   },
   {
    "id": "pmxqy5ek3s",
@@ -438,9 +436,37 @@
    "nome": "Nora",
    "cognome": "Monduzzi",
    "sesso": "F",
-   "genitori": [],
+   "genitori": [
+    "pjhqs1rw7x"
+   ],
    "deceduto": true,
    "nascita": "1915-10-08"
+  },
+  {
+   "id": "pjhqs1rw7x",
+   "nome": "Lucia",
+   "cognome": "Cavina",
+   "sesso": "F",
+   "genitori": [],
+   "deceduto": true,
+   "nascita": "1876"
+  },
+  {
+   "id": "prmjo0m6jh",
+   "nome": "Pietro",
+   "cognome": "Monduzzi",
+   "sesso": "M",
+   "genitori": [],
+   "deceduto": true
+  },
+  {
+   "id": "pod02m6oq5",
+   "nome": "Giuseppina",
+   "cognome": "Giusti",
+   "sesso": "F",
+   "genitori": [],
+   "deceduto": true,
+   "nascita": "1907-09-08"
   }
  ],
  "unioni": [
@@ -492,6 +518,14 @@
   [
    "p022p8lc3r",
    "pyy2naho99"
+  ],
+  [
+   "pjhqs1rw7x",
+   "prmjo0m6jh"
+  ],
+  [
+   "p32kep7k3s",
+   "pod02m6oq5"
   ]
  ]
 }
