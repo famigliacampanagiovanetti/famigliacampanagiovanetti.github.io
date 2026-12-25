@@ -7,7 +7,8 @@ import { year } from './model.js';
 
 export const CARD = { w: 188, h: 100, gapX: 26, coupleGap: 12, gapY: 80, treeGap: 70, parentGap: 40 };
 
-export function layout(db) {
+// Disposizione di un singolo blocco di persone (usata da layout, in fondo al file).
+function layoutBlock(db) {
   const P = new Map(db.persone.map(p => [p.id, p]));
   const hasPar = p => (p.genitori || []).some(id => P.has(id));
   const unioni = db.unioni.filter(([a, b]) => P.has(a) && P.has(b));
@@ -254,5 +255,82 @@ export function layout(db) {
   lines.forEach(l => { l[0] -= minX; l[2] -= minX; });
   const width = nodes.length ? Math.max(...nodes.map(n => n.x + w)) : 0;
   const height = nodes.length ? Math.max(...nodes.map(n => n.y + h)) : 0;
+  return { nodes, lines, width, height };
+}
+
+// ---------- i due lati ----------
+// Regola: tutti i parenti di Fabio (radice1) stanno alla sua sinistra, tutti quelli di
+// Eleonora (radice2) alla sua destra, rami derivati compresi. L'albero è quindi fatto di
+// tre blocchi disposti separatamente e affiancati: parenti di Fabio | coppia e discendenti
+// | parenti di Eleonora. Nessun blocco può invadere lo spazio di un altro.
+const FABIO = 'radice1', ELEONORA = 'radice2';
+
+export function layout(db) {
+  const P = new Map(db.persone.map(p => [p.id, p]));
+  if (!P.has(FABIO) || !P.has(ELEONORA)) return layoutBlock(db);
+  const par = id => (P.get(id).genitori || []).filter(g => P.has(g));
+  const kids = id => db.persone.filter(p => (p.genitori || []).includes(id)).map(p => p.id);
+  const spouses = id => db.unioni.filter(u => u[0] === id || u[1] === id)
+    .map(u => (u[0] === id ? u[1] : u[0])).filter(x => P.has(x));
+
+  const down = new Set([FABIO, ELEONORA]);
+  for (const id of down) kids(id).forEach(k => down.add(k));
+  // antenati di una persona e tutto ciò che vi è collegato senza passare dalla coppia o dai discendenti
+  const relatives = me => {
+    const s = new Set(), q = par(me);
+    while (q.length) {
+      const x = q.pop();
+      if (s.has(x) || down.has(x)) continue;
+      s.add(x);
+      q.push(...par(x), ...kids(x), ...spouses(x));
+    }
+    return s;
+  };
+  const left = relatives(FABIO), right = relatives(ELEONORA);
+  right.forEach(id => { if (left.has(id)) right.delete(id); });
+
+  const sub = keep => {
+    const persone = db.persone.filter(p => keep(p.id));
+    return persone.length ? layoutBlock({ ...db, persone }) : null;
+  };
+  const core = sub(id => !left.has(id) && !right.has(id));
+  const A = sub(id => left.has(id)), B = sub(id => right.has(id));
+
+  const { w, h, gapY, treeGap } = CARD;
+  const card = (blk, id) => blk.nodes.find(n => n.id === id);
+  // altezza: i genitori un livello sopra al figlio
+  const dyFor = (blk, me) => {
+    const g = blk && par(me).map(id => card(blk, id)).find(Boolean);
+    return g ? card(core, me).y - h - gapY - g.y : 0;
+  };
+  const dyA = dyFor(A, FABIO), dyB = dyFor(B, ELEONORA);
+  const minDy = Math.min(0, dyA, dyB);
+  const dxCore = A ? A.width + treeGap : 0;
+  const dxB = dxCore + core.width + treeGap;
+
+  const nodes = [], lines = [];
+  const add = (blk, dx, dy) => {
+    if (!blk) return;
+    blk.nodes.forEach(n => nodes.push({ id: n.id, x: n.x + dx, y: n.y + dy - minDy }));
+    blk.lines.forEach(l => lines.push([l[0] + dx, l[1] + dy - minDy, l[2] + dx, l[3] + dy - minDy, l[4] || 0]));
+  };
+  add(A, 0, dyA);
+  add(core, dxCore, 0);
+  add(B, dxB, dyB);
+
+  // linee dai genitori a Fabio e a Eleonora, che stanno in blocchi diversi
+  const placed = new Map(nodes.map(n => [n.id, n]));
+  for (const me of [FABIO, ELEONORA]) {
+    const gs = par(me).map(id => placed.get(id)).filter(Boolean);
+    if (!gs.length) continue;
+    const c = placed.get(me);
+    const px = gs.reduce((t, g) => t + g.x + w / 2, 0) / gs.length;
+    const py = gs.length > 1 ? gs[0].y + h / 2 : gs[0].y + h;
+    const yb = c.y - gapY / 4, tx = c.x + w / 2;
+    lines.push([px, py, px, yb, 0], [px, yb, tx, yb, 0], [tx, yb, tx, c.y, 0]);
+  }
+
+  const width = Math.max(...nodes.map(n => n.x + w));
+  const height = Math.max(...nodes.map(n => n.y + h));
   return { nodes, lines, width, height };
 }
