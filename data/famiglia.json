@@ -44,7 +44,7 @@
    "sesso": "F",
    "genitori": [
     "p022p8lc3r",
-    "pxmr9eac3s"
+    "pyy2naho99"
    ],
    "foto": "media/pjtb4las0b0azq.jpg"
   },
@@ -234,24 +234,13 @@
    "nascita": "1915-05-02"
   },
   {
-   "id": "pxmr9eac3s",
-   "nome": "",
-   "cognome": "",
-   "sesso": "F",
-   "genitori": [],
-   "segnaposto": {
-    "ruolo": "madre",
-    "di": "p9t0qxugiv"
-   }
-  },
-  {
    "id": "p0wl83xc3s",
    "nome": "Luigi",
    "cognome": "Prioli",
    "sesso": "M",
    "genitori": [
     "p022p8lc3r",
-    "pxmr9eac3s"
+    "pyy2naho99"
    ]
   },
   {
@@ -494,10 +483,6 @@
   [
    "p3if0cz67k",
    "pdu8en767k"
-  ],
-  [
-   "p022p8lc3r",
-   "pxmr9eac3s"
   ],
   [
    "p32kep7k3s",
