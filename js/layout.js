@@ -326,7 +326,8 @@ export function layout(db) {
     const c = placed.get(me);
     const px = gs.reduce((t, g) => t + g.x + w / 2, 0) / gs.length;
     const py = gs.length > 1 ? gs[0].y + h / 2 : gs[0].y + h;
-    const yb = c.y - gapY / 4, tx = c.x + w / 2;
+    // stessa altezza della linea dei fratelli, così diventa un'unica linea e non ne incrocia le discese
+    const yb = c.y - gapY / 2, tx = c.x + w / 2;
     lines.push([px, py, px, yb, 0], [px, yb, tx, yb, 0], [tx, yb, tx, c.y, 0]);
   }
 
