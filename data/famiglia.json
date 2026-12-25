@@ -226,14 +226,12 @@
   },
   {
    "id": "p022p8lc3r",
-   "nome": "",
-   "cognome": "",
+   "nome": "Oraldo",
+   "cognome": "Prioli",
    "sesso": "M",
    "genitori": [],
-   "segnaposto": {
-    "ruolo": "padre",
-    "di": "p9t0qxugiv"
-   }
+   "deceduto": true,
+   "nascita": "1915-05-02"
   },
   {
    "id": "pxmr9eac3s",
@@ -434,6 +432,15 @@
     "p0wl83xc3s"
    ],
    "nascita": "1984"
+  },
+  {
+   "id": "pyy2naho99",
+   "nome": "Nora",
+   "cognome": "Monduzzi",
+   "sesso": "F",
+   "genitori": [],
+   "deceduto": true,
+   "nascita": "1915-10-08"
   }
  ],
  "unioni": [
@@ -481,6 +488,10 @@
   [
    "p0wl83xc3s",
    "pk9frauew1"
+  ],
+  [
+   "p022p8lc3r",
+   "pyy2naho99"
   ]
  ]
 }
