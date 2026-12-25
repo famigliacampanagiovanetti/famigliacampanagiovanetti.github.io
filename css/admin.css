@@ -49,3 +49,8 @@ textarea { min-height: 80px; width: 100%; resize: vertical; }
   .app { grid-template-columns: 1fr; }
   .side { position: static; max-height: 260px; }
 }
+
+.ritaglio { border: 0; border-radius: 14px; padding: 16px; width: min(560px, 94vw); box-shadow: 0 12px 40px rgba(40, 35, 20, .35); }
+.ritaglio::backdrop { background: rgba(30, 26, 15, .6); }
+.ritaglio canvas { display: block; max-width: 100%; max-height: 55vh; margin: 8px auto; touch-action: none; cursor: move; }
+.ritaglio input[type=range] { width: 100%; }

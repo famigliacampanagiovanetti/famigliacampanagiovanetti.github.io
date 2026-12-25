@@ -1,3 +1,4 @@
+import { ritagliaViso } from './ritaglio.js';
 import {
   uid, emptyDb, isExUnion, setExUnion, byId, genitoriOf, childrenOf, spousesOf, siblingsOf, fullName, year, normDate,
   splitDb, mergePrivate, buildSteps, candidates, applyRelation, removePerson, sortByBirth
@@ -166,7 +167,7 @@ function personFields(p = {}) {
     <img id="f_img" alt="" ${p.foto ? `src="${esc(previews.get(p.foto) || p.foto)}"` : 'hidden'}>
     <div>
       <input type="file" id="f_foto" accept="image/*">
-      <div class="hint">La foto viene ridimensionata da sola. Puoi anche scattarla dal telefono.</div>
+      <div class="hint">Della foto viene tenuto solo il viso: controlla il riquadro e conferma. Puoi anche scattarla dal telefono.</div>
       <label>Didascalia (facoltativa) <input id="f_did" value="${esc(p.didascalia)}"></label>
       <button type="button" id="f_fotodel" ${p.foto ? '' : 'hidden'}>Togli la foto</button>
     </div>
@@ -195,7 +196,10 @@ function bindFields(p) {
   $('#f_foto').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     try {
-      const { bytes, url } = await resizeImage(f);
+      const taglio = await ritagliaViso(f);
+      e.target.value = '';
+      if (!taglio) return;
+      const { bytes, url } = taglio;
       const path = `media/${randomName(10)}.jpg`;
       pending.set(path, { bytes, mime: 'image/jpeg' }); previews.set(path, url);
       if (formFoto && pending.has(formFoto)) pending.delete(formFoto);
@@ -219,16 +223,6 @@ function bindFields(p) {
     status('');
     drawDocs();
   };
-}
-
-async function resizeImage(file, max = 1000) {
-  const bmp = await createImageBitmap(file);
-  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas');
-  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
-  return { bytes: new Uint8Array(await blob.arrayBuffer()), url: URL.createObjectURL(blob) };
 }
 
 function readFields() {
