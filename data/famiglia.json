@@ -555,6 +555,22 @@
     "phb3w4mfqr"
    ],
    "nascita": "1968"
+  },
+  {
+   "id": "ph85usv4dj",
+   "nome": "Giuseppe (Pippo)",
+   "cognome": "Prosperi",
+   "sesso": "M",
+   "genitori": []
+  },
+  {
+   "id": "pa2twftkuz",
+   "nome": "Ilaria",
+   "cognome": "Prosperi",
+   "sesso": "F",
+   "genitori": [
+    "ph85usv4dj"
+   ]
   }
  ],
  "unioni": [
@@ -619,6 +635,10 @@
   [
    "pc7tpfyabr",
    "phb3w4mfqr"
+  ],
+  [
+   "ppul1aqrjr",
+   "ph85usv4dj"
   ]
  ]
 }
