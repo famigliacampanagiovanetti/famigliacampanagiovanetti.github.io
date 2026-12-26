@@ -528,6 +528,33 @@
    "genitori": [
     "ppciiadjew"
    ]
+  },
+  {
+   "id": "phb3w4mfqr",
+   "nome": "Cesare",
+   "cognome": "Semprini Cesari",
+   "sesso": "M",
+   "genitori": [],
+   "deceduto": true
+  },
+  {
+   "id": "phh1dsb05k",
+   "nome": "Massimo",
+   "cognome": "Semprini Cesari",
+   "sesso": "M",
+   "genitori": [
+    "phb3w4mfqr"
+   ]
+  },
+  {
+   "id": "pg1t159nnv",
+   "nome": "Erica",
+   "cognome": "Semprini Cesari",
+   "sesso": "F",
+   "genitori": [
+    "phb3w4mfqr"
+   ],
+   "nascita": "1968"
   }
  ],
  "unioni": [
@@ -588,6 +615,10 @@
    "p7fcqdbhpb",
    "ppciiadjew",
    1
+  ],
+  [
+   "pc7tpfyabr",
+   "phb3w4mfqr"
   ]
  ]
 }
