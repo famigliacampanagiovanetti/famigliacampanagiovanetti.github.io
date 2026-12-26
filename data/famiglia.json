@@ -230,7 +230,9 @@
    "nome": "Oraldo",
    "cognome": "Prioli",
    "sesso": "M",
-   "genitori": [],
+   "genitori": [
+    "p7yp4ss5uh"
+   ],
    "deceduto": true,
    "nascita": "1915-05-02",
    "documenti": [
@@ -596,6 +598,42 @@
    "genitori": [
     "peamgmotq6"
    ]
+  },
+  {
+   "id": "p7yp4ss5uh",
+   "nome": "Luigi",
+   "cognome": "Prioli I",
+   "sesso": "M",
+   "genitori": [],
+   "deceduto": true
+  },
+  {
+   "id": "pw1l1prm7g",
+   "nome": "Ada",
+   "cognome": "Champ",
+   "sesso": "F",
+   "genitori": [],
+   "deceduto": true
+  },
+  {
+   "id": "pslwacpd30",
+   "nome": "Alice",
+   "cognome": "Monduzzi",
+   "sesso": "F",
+   "genitori": [
+    "pjhqs1rw7x"
+   ],
+   "deceduto": true
+  },
+  {
+   "id": "pbz9gpty8g",
+   "nome": "Giordana",
+   "cognome": "Monduzzi",
+   "sesso": "F",
+   "genitori": [
+    "pjhqs1rw7x"
+   ],
+   "deceduto": true
   }
  ],
  "unioni": [
@@ -669,6 +707,10 @@
    "pyff1ywk3s",
    "peamgmotq6",
    1
+  ],
+  [
+   "p7yp4ss5uh",
+   "pw1l1prm7g"
   ]
  ]
 }
