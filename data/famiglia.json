@@ -571,6 +571,31 @@
    "genitori": [
     "ph85usv4dj"
    ]
+  },
+  {
+   "id": "peamgmotq6",
+   "nome": "Domenico",
+   "cognome": "Bartoli",
+   "sesso": "M",
+   "genitori": []
+  },
+  {
+   "id": "pikjgxjoag",
+   "nome": "Luciano",
+   "cognome": "Bartoli",
+   "sesso": "M",
+   "genitori": [
+    "peamgmotq6"
+   ]
+  },
+  {
+   "id": "p7d6zm948j",
+   "nome": "Fabio",
+   "cognome": "Bartoli",
+   "sesso": "M",
+   "genitori": [
+    "peamgmotq6"
+   ]
   }
  ],
  "unioni": [
@@ -639,6 +664,11 @@
   [
    "ppul1aqrjr",
    "ph85usv4dj"
+  ],
+  [
+   "pyff1ywk3s",
+   "peamgmotq6",
+   1
   ]
  ]
 }
