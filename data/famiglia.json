@@ -232,7 +232,16 @@
    "sesso": "M",
    "genitori": [],
    "deceduto": true,
-   "nascita": "1915-05-02"
+   "nascita": "1915-05-02",
+   "documenti": [
+    {
+     "titolo": "Medaglia commemorativa",
+     "file": "docs/acim1ecoc3aqbizxyje.jpg",
+     "nome": "IMG_20261226_175844.jpg",
+     "mime": "image/jpeg",
+     "enc": false
+    }
+   ]
   },
   {
    "id": "p0wl83xc3s",
