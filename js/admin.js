@@ -1,7 +1,8 @@
 import { ritagliaViso } from './ritaglio.js';
 import {
   uid, emptyDb, isExUnion, setExUnion, byId, genitoriOf, childrenOf, spousesOf, siblingsOf, fullName, year, normDate,
-  splitDb, mergePrivate, buildSteps, candidates, applyRelation, removePerson, sortByBirth
+  splitDb, mergePrivate, buildSteps, candidates, applyRelation, removePerson, sortByBirth,
+  missingParents, missingKey
 } from './model.js';
 import { newKey, randomName, encryptBytes, decryptBytes, encryptJson, decryptJson } from './crypto.js';
 import { GH, DEFAULTS } from './github.js';
@@ -45,6 +46,10 @@ function dn(p) {
   }
   return fullName(p) || '(senza nome)';
 }
+// negli elenchi: prima il cognome, in ordine alfabetico
+const ln = p => (p.segnaposto ? dn(p) : [p.cognome, p.nome].filter(Boolean).join(' ') || '(senza nome)');
+const perCognome = (a, b) => (a.cognome || '~').localeCompare(b.cognome || '~', 'it', { sensitivity: 'base' })
+  || (a.nome || '').localeCompare(b.nome || '', 'it', { sensitivity: 'base' });
 const ys = p => {
   const b = year(p.nascita), d = year(p.morte);
   if (!p.deceduto) return b || '';
@@ -130,12 +135,46 @@ $('#btnLocal').onclick = startLocal;
 // ---------- elenco ----------
 function renderList() {
   const f = $('#filter').value.trim().toLowerCase();
-  const list = [...db.persone].sort((a, b) => (a.cognome || '~').localeCompare(b.cognome || '~') || (a.nome || '').localeCompare(b.nome || ''));
-  $('#list').innerHTML = list.filter(p => !f || dn(p).toLowerCase().includes(f)).map(p =>
-    `<button type="button" data-sel="${p.id}" class="${p.id === selected ? 'on' : ''}"><span class="${p.segnaposto ? 'ph' : ''}">${esc(dn(p))}</span><small>${esc(ys(p))}</small></button>`).join('');
+  const list = [...db.persone].sort(perCognome);
+  $('#list').innerHTML = list.filter(p => !f || (dn(p) + ' | ' + ln(p)).toLowerCase().includes(f)).map(p =>
+    `<button type="button" data-sel="${p.id}" class="${p.id === selected ? 'on' : ''}"><span class="${p.segnaposto ? 'ph' : ''}">${esc(ln(p))}</span><small>${esc(ys(p))}</small></button>`).join('');
   const n = db.persone.filter(p => p.segnaposto).length;
-  $('#todo').hidden = !n;
-  $('#todo').textContent = n ? `Da completare: ${n} segnaposto` : '';
+  const m = missingParents(db).length;
+  $('#todo').hidden = !n && !m;
+  $('#todo').innerHTML = (n ? `<div>Da completare: ${n} segnaposto</div>` : '')
+    + (m ? `<button type="button" id="b_missing">Genitori mancanti: ${m}</button>` : '');
+  if (m) $('#b_missing').onclick = () => { mode = 'missing'; render(); };
+}
+
+// ---------- genitori mancanti ----------
+function renderMissing() {
+  const list = missingParents(db).sort((a, b) => perCognome(a.child, b.child));
+  const panel = $('#panel');
+  panel.onchange = null;
+  panel.innerHTML = `
+    <h2>Genitori mancanti</h2>
+    <p class="hint">Queste persone sono collegate a un solo genitore, che ha un coniuge. Collega solo se è davvero il padre o la madre; altrimenti (per esempio figlio di un'unione precedente) scegli "Non è suo genitore".</p>
+    ${list.length ? list.map((x, i) => `<div class="miss">
+      <div><a href="#" data-sel="${x.child.id}"><b>${esc(dn(x.child))}</b></a> risulta solo di ${esc(dn(x.parent))}.
+      ${x.other.sesso === 'F' ? 'La madre è' : 'Il padre è'} <b>${esc(dn(x.other))}</b>?</div>
+      <div class="row"><button type="button" class="primary" data-link="${i}">Sì, collega</button>
+      <button type="button" data-ignore="${i}">Non è suo genitore</button></div>
+    </div>`).join('') : '<p>Nessun caso da controllare.</p>'}`;
+  panel.onclick = e => {
+    const a = e.target.closest('a[data-sel]');
+    if (a) { e.preventDefault(); selected = a.dataset.sel; mode = 'view'; render(); return; }
+    const l = e.target.closest('[data-link]'), g = e.target.closest('[data-ignore]');
+    if (!l && !g) return;
+    const x = list[+(l ? l.dataset.link : g.dataset.ignore)];
+    try {
+      mutate(() => {
+        if (l) applyRelation(db, x.child.id, buildSteps('genitore', x.other.sesso), [x.other.id]);
+        else db.genitoriIgnorati = [...(db.genitoriIgnorati || []), missingKey(x.child.id, x.other.id)];
+      });
+      status((l ? 'Collegato.' : 'Segnato come corretto.') + ' Ricorda di premere "Salva su GitHub" per pubblicare.');
+    } catch (err) { status(err.message, 'err'); }
+    render();
+  };
 }
 $('#filter').oninput = renderList;
 $('#list').onclick = e => {
@@ -175,7 +214,7 @@ function personFields(p = {}) {
   <h3>Documenti (PDF o scansioni, massimo 5 MB ciascuno)</h3>
   <div class="doclist" id="f_docs">${docs.map((d, i) => docRow(d, i)).join('')}</div>
   <div class="row">
-    <label>Titolo <input id="f_doctitle" placeholder="es. Atto di nascita"></label>
+    <label>Titolo (obbligatorio) <input id="f_doctitle" placeholder="es. Atto di nascita" required></label>
     <label>File <input type="file" id="f_docfile" accept=".pdf,image/*"></label>
     <button type="button" id="f_docadd">Aggiungi documento</button>
   </div>
@@ -211,6 +250,12 @@ function bindFields(p) {
   const drawDocs = () => { $('#f_docs').innerHTML = formDocs.map(docRow).join(''); };
   $('#f_docs').onclick = e => { const b = e.target.closest('[data-docdel]'); if (b) { formDocs.splice(+b.dataset.docdel, 1); drawDocs(); } };
   $('#f_docadd').onclick = async () => {
+    const titolo = $('#f_doctitle').value.trim();
+    if (!titolo) {
+      const t = $('#f_doctitle');   // avviso accanto al campo, oltre a quello in cima alla pagina
+      t.value = ''; t.reportValidity();
+      return status('Scrivi il titolo del documento: è obbligatorio.', 'err');
+    }
     const f = $('#f_docfile').files[0];
     if (!f) return status('Scegli prima un file.', 'err');
     if (f.size > MAX_DOC) return status(`Il file pesa ${(f.size / 1048576).toFixed(1)} MB: il massimo è 5 MB.`, 'err');
@@ -218,7 +263,7 @@ function bindFields(p) {
     const ext = (f.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'bin';
     const tmp = `tmp/${randomName(8)}.${ext}`;
     pending.set(tmp, { bytes, mime: f.type || (ext === 'pdf' ? 'application/pdf' : 'application/octet-stream') });
-    formDocs.push({ titolo: $('#f_doctitle').value.trim() || f.name, file: tmp, nome: f.name, mime: f.type || 'application/octet-stream', enc: false, pending: true });
+    formDocs.push({ titolo, file: tmp, nome: f.name, mime: f.type || 'application/octet-stream', enc: false, pending: true });
     $('#f_doctitle').value = ''; $('#f_docfile').value = '';
     status('');
     drawDocs();
@@ -267,6 +312,7 @@ function render() {
   }
   const p = byId(db, selected) || db.persone[0];
   selected = p.id;
+  if (mode === 'missing') return renderMissing();
   if (mode === 'add') return renderAdd(p);
   renderView(p);
 }
@@ -304,7 +350,7 @@ function renderView(p) {
     const a = e.target.closest('a[data-sel]');
     if (a) { e.preventDefault(); selected = a.dataset.sel; render(); return; }
     const b = e.target.closest('[data-add]');
-    if (b) { addCtx = { baseId: p.id, rel: b.dataset.add, sex: '', o: { lato: 'padre', latoFr: 'both', zioSex: 'M', via: 'figlio', viaSex: 'M' }, choices: [], altro: '' }; mode = 'add'; render(); }
+    if (b) { addCtx = { baseId: p.id, rel: b.dataset.add, sex: '', o: { lato: 'padre', latoFr: 'both', zioSex: 'M', via: 'figlio', viaSex: 'M' }, choices: [], altro: undefined }; mode = 'add'; render(); }
   };
   $('#b_save').onclick = () => {
     try {
@@ -392,7 +438,10 @@ function drawOpts(base) {
   }
   if (c.rel === 'figlio') {
     const sp = spousesOf(db, base.id);
-    if (sp.length) h += sel('o_altro', c.altro, { label: 'Altro genitore', items: [['', 'Nessuno / non indicato'], ...sp.map(s => [s.id, dn(s)])] });
+    // se c'è un solo coniuge attuale, è già proposto come altro genitore (si può cambiare)
+    const attuali = sp.filter(s => !isExUnion(db, base.id, s.id));
+    if (c.altro === undefined && sp.length) c.altro = attuali.length === 1 ? attuali[0].id : '';
+    if (sp.length) h += sel('o_altro', c.altro, { label: 'Altro genitore', items: [['', 'Nessuno / non indicato'], ...[...sp].sort(perCognome).map(s => [s.id, ln(s)])] });
   }
   // persone di collegamento (devono esistere) e scelta tra persona nuova o già presente
   let esistente = false;
@@ -410,7 +459,7 @@ function drawOpts(base) {
       if (ch === undefined) ch = last ? 'new' : cands[0].id;
       if (ch !== 'new' && !cands.some(x => x.id === ch)) ch = last ? 'new' : cands[0].id;
       const label = last ? 'È una persona già nell\'albero?' : `Quale ${(ROLE[st.role] || 'persona').toLowerCase()}?`;
-      const items = [...(last ? [['new', 'No, è una persona nuova']] : []), ...cands.map(x => [x.id, (last ? 'Sì, collega: ' : '') + dn(x)])];
+      const items = [...(last ? [['new', 'No, è una persona nuova']] : []), ...[...cands].sort(perCognome).map(x => [x.id, (last ? 'Sì, collega: ' : '') + ln(x)])];
       h += `<label class="wide">${label}<select data-step="${i}">${items.map(([v, l]) => `<option value="${v}" ${v === ch ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
       if (last) esistente = ch !== 'new';
       cur = ch;

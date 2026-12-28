@@ -86,6 +86,7 @@ export function splitDb(db) {
     }
     pub.persone.push(q);
   }
+  if ((db.genitoriIgnorati || []).length) pub.genitoriIgnorati = [...db.genitoriIgnorati];
   return { pub, priv };
 }
 export function mergePrivate(pub, priv) {
@@ -243,6 +244,25 @@ export function removePerson(db, id) {
   db.persone = db.persone.filter(p => p.id !== id);
   db.persone.forEach(p => { p.genitori = (p.genitori || []).filter(g => g !== id); });
   db.unioni = db.unioni.filter(u => !u.includes(id));
+}
+
+// ---------- genitori mancanti ----------
+// Persone collegate a un solo genitore che ha un coniuge (o ex) dell'altro sesso: possibile dimenticanza.
+// I casi confermati come giusti restano in db.genitoriIgnorati ("idFiglio:idConiuge").
+export const missingKey = (childId, otherId) => childId + ':' + otherId;
+export function missingParents(db) {
+  const ignored = new Set(db.genitoriIgnorati || []);
+  const out = [];
+  for (const child of db.persone) {
+    const gen = genitoriOf(db, child);
+    if (gen.length !== 1) continue;
+    for (const other of spousesOf(db, gen[0].id)) {
+      if (other.sesso === gen[0].sesso || ignored.has(missingKey(child.id, other.id))) continue;
+      if (!candidates(db, child.id, { t: 'up', sex: other.sesso }, true).some(c => c.id === other.id)) continue;
+      out.push({ child, parent: gen[0], other });
+    }
+  }
+  return out;
 }
 
 // ---------- etichetta di parentela ----------
