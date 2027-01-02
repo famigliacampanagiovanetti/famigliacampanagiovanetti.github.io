@@ -265,6 +265,22 @@ export function missingParents(db) {
   return out;
 }
 
+// Dopo un inserimento collega da solo i casi NUOVI e non ambigui (il genitore ha un solo coniuge).
+// `before` = chiavi dei casi che c'erano già; per i figli in `skip` il caso è segnato come voluto.
+export const missingKeys = db => new Set(missingParents(db).map(x => missingKey(x.child.id, x.other.id)));
+export function autoLink(db, before, skip = new Set()) {
+  const linked = [];
+  for (const x of missingParents(db)) {
+    const key = missingKey(x.child.id, x.other.id);
+    if (before.has(key)) continue;
+    if (skip.has(x.child.id)) { db.genitoriIgnorati = [...(db.genitoriIgnorati || []), key]; continue; }
+    if (spousesOf(db, x.parent.id).length !== 1) continue;
+    x.child.genitori = [...x.child.genitori, x.other.id];
+    linked.push(x);
+  }
+  return linked;
+}
+
 // ---------- etichetta di parentela ----------
 // Dice "chi è target rispetto a ref". Ritorna testo già tradotto tramite la funzione tr.
 export function relationLabel(db, ref, target, tr) {

@@ -58,3 +58,4 @@ textarea { min-height: 80px; width: 100%; resize: vertical; }
 #b_missing { width: 100%; cursor: pointer; }
 .miss { border: 1px solid #d8d1bd; border-radius: 8px; padding: 10px 12px; margin: 8px 0; background: #fff; }
 .miss .row { margin-top: 8px; }
+.relinfo button.unlink { font-size: 0.75rem; padding: 1px 7px; margin-left: 2px; cursor: pointer; }

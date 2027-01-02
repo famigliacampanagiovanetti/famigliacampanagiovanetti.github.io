@@ -2,7 +2,7 @@ import { ritagliaViso } from './ritaglio.js';
 import {
   uid, emptyDb, isExUnion, setExUnion, byId, genitoriOf, childrenOf, spousesOf, siblingsOf, fullName, year, normDate,
   splitDb, mergePrivate, buildSteps, candidates, applyRelation, removePerson, sortByBirth,
-  missingParents, missingKey
+  missingParents, missingKey, missingKeys, autoLink
 } from './model.js';
 import { newKey, randomName, encryptBytes, decryptBytes, encryptJson, decryptJson } from './crypto.js';
 import { GH, DEFAULTS } from './github.js';
@@ -326,7 +326,7 @@ function renderView(p) {
   $('#panel').innerHTML = `
     <h2>${esc(dn(p))}${p.segnaposto ? ' <small class="hint">(segnaposto: compila i dati per completarlo)</small>' : ''}</h2>
     <div class="relinfo">
-      ${relLine('Genitori', gen) || ''}${sp.length ? `<div><b>Coniugi:</b> ${sp.map(s => `<span class="spx"><a href="#" data-sel="${s.id}">${esc(dn(s))}</a> <label class="exlab"><input type="checkbox" data-ex="${s.id}"${isExUnion(db, p.id, s.id) ? ' checked' : ''}> ex (divorziati/separati)</label></span>`).join(' &nbsp; ')}</div>` : ''}${relLine('Figli', ch)}
+      ${relLine('Genitori', gen, x => ` <button type="button" class="unlink" data-unlink="${x.id}">scollega</button>`)}${sp.length ? `<div><b>Coniugi:</b> ${sp.map(s => `<span class="spx"><a href="#" data-sel="${s.id}">${esc(dn(s))}</a> <label class="exlab"><input type="checkbox" data-ex="${s.id}"${isExUnion(db, p.id, s.id) ? ' checked' : ''}> ex (divorziati/separati)</label></span>`).join(' &nbsp; ')}</div>` : ''}${relLine('Figli', ch)}
       ${sib.length ? `<div><b>Fratelli e sorelle:</b> ${sib.map(s => `<a href="#" data-sel="${s.p.id}">${esc(dn(s.p))}</a>${s.lato === 'padre' ? ' (di padre)' : s.lato === 'madre' ? ' (di madre)' : ''}`).join(', ')}</div>` : ''}
       ${!gen.length && !sp.length && !ch.length && !sib.length ? '<span class="hint">Nessun legame.</span>' : ''}
     </div>
@@ -349,6 +349,17 @@ function renderView(p) {
   $('#panel').onclick = e => {
     const a = e.target.closest('a[data-sel]');
     if (a) { e.preventDefault(); selected = a.dataset.sel; render(); return; }
+    const u = e.target.closest('[data-unlink]');
+    if (u) {
+      const g = byId(db, u.dataset.unlink);
+      if (!confirm(`${dn(g)} non è genitore di ${dn(p)}?\nIl legame viene tolto; nessuna persona viene eliminata.`)) return;
+      mutate(() => {
+        p.genitori = p.genitori.filter(id => id !== g.id);
+        db.genitoriIgnorati = [...(db.genitoriIgnorati || []), missingKey(p.id, g.id)];
+      });
+      status('Scollegato. Ricorda di premere "Salva su GitHub" per pubblicare.');
+      render(); return;
+    }
     const b = e.target.closest('[data-add]');
     if (b) { addCtx = { baseId: p.id, rel: b.dataset.add, sex: '', o: { lato: 'padre', latoFr: 'both', zioSex: 'M', via: 'figlio', viaSex: 'M' }, choices: [], altro: undefined }; mode = 'add'; render(); }
   };
@@ -402,10 +413,18 @@ function renderAdd(base) {
       // persona già presente: si collega soltanto, senza leggere il modulo dei dati
       const d = choices[steps.length - 1] === 'new' ? readFields() : null;
       if (d && d.sesso !== c.sex) throw new Error('Il sesso scelto non coincide.');
-      let newId;
-      mutate(() => { newId = applyRelation(db, base.id, steps, choices, d, c.rel === 'figlio' ? { altroGenitore: c.altro } : {}); });
+      let newId, linked = [];
+      mutate(() => {
+        const before = missingKeys(db);
+        newId = applyRelation(db, base.id, steps, choices, d, c.rel === 'figlio' ? { altroGenitore: c.altro } : {});
+        // scelta esplicita di un solo genitore: non si completa da sola
+        const unSolo = (c.rel === 'figlio' && c.altro === '') || (c.rel === 'fratello' && c.o.latoFr !== 'both');
+        linked = autoLink(db, before, new Set(unSolo ? [newId] : []));
+      });
       selected = newId; mode = 'view';
-      status('Aggiunto. Ricorda di premere "Salva su GitHub" per pubblicare.');
+      const auto = linked.map(x => `${dn(x.child)} → ${dn(x.other)}`).join('; ');
+      status('Aggiunto.' + (auto ? ` Collegati in automatico anche i genitori: ${auto} (se è sbagliato premi "Annulla").` : '')
+        + ' Ricorda di premere "Salva su GitHub" per pubblicare.');
       render();
     } catch (e) { status(e.message, 'err'); }
   };
@@ -440,7 +459,7 @@ function drawOpts(base) {
     const sp = spousesOf(db, base.id);
     // se c'è un solo coniuge attuale, è già proposto come altro genitore (si può cambiare)
     const attuali = sp.filter(s => !isExUnion(db, base.id, s.id));
-    if (c.altro === undefined && sp.length) c.altro = attuali.length === 1 ? attuali[0].id : '';
+    if (c.altro === undefined && sp.length) c.altro = sp.length === 1 ? sp[0].id : attuali.length === 1 ? attuali[0].id : '';
     if (sp.length) h += sel('o_altro', c.altro, { label: 'Altro genitore', items: [['', 'Nessuno / non indicato'], ...[...sp].sort(perCognome).map(s => [s.id, ln(s)])] });
   }
   // persone di collegamento (devono esistere) e scelta tra persona nuova o già presente
